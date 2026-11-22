@@ -13,22 +13,23 @@ namespace BossRaid.Boss
 
         [SerializeField] private Transform _target;
         [SerializeField] private float _detectionRange = 20f;
-        [SerializeField] private float _attackRange = 6f;
-        [SerializeField] private float _telegraphTime = 1f;
-        [SerializeField] private float _attackTime = 0.5f;
-        [SerializeField] private float _recoverTime = 1.5f;
+        [SerializeField] private float _patternInterval = 3f;
 
         // 인스펙터에서 현재 상태를 확인하기 위해 직렬화한다.
         [SerializeField] private BossState _state = BossState.Idle;
 
         private NavMeshAgent _agent;
         private Health _health;
+        private BossPattern[] _patterns;
+        private BossPattern _nextPattern;
+        private float _nextAttackTime;
         private Coroutine _attackRoutine;
 
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
             _health = GetComponent<Health>();
+            _patterns = GetComponents<BossPattern>();
         }
 
         private void OnEnable()
@@ -50,30 +51,46 @@ namespace BossRaid.Boss
                     break;
 
                 case BossState.Chase:
+                {
                     _agent.SetDestination(_target.position);
-                    if (FlatDistanceToTarget() <= _attackRange)
+                    // 다음 패턴을 먼저 정해 두어야 그 패턴의 사거리까지만 다가간다.
+                    if (_nextPattern == null) _nextPattern = PickRandomPattern();
+
+                    // 간격이 끝나길 기다리는 동안 계속 걸으면 플레이어를 뚫고 지나가므로 사거리 안에서는 멈춰 선다.
+                    bool inRange = FlatDistanceToTarget() <= _nextPattern.AttackRange;
+                    _agent.isStopped = inRange;
+                    if (inRange)
                     {
-                        _agent.isStopped = true;
-                        _attackRoutine = StartCoroutine(AttackRoutine());
+                        // isStopped만으로는 감속하며 미끄러지므로 속도를 즉시 0으로 만든다.
+                        _agent.velocity = Vector3.zero;
+                        if (Time.time >= _nextAttackTime)
+                        {
+                            _attackRoutine = StartCoroutine(AttackRoutine(_nextPattern));
+                        }
                     }
                     break;
+                }
             }
         }
 
-        // 예고 → 공격 → 빈틈은 시간 순서대로 읽히도록 코루틴 하나로 묶는다.
-        private IEnumerator AttackRoutine()
+        // 예고와 공격은 패턴 내부에서 이어지므로 컨트롤러는 패턴이 끝나길 기다렸다가 빈틈만 센다.
+        private IEnumerator AttackRoutine(BossPattern pattern)
         {
-            _state = BossState.Telegraph;
-            yield return new WaitForSeconds(_telegraphTime);
-
             _state = BossState.Attack;
-            yield return new WaitForSeconds(_attackTime);
+            _nextPattern = null;
+            yield return pattern.Execute(_target);
 
+            // 간격은 패턴이 끝난 시점부터 센다. 빈틈(Recover)도 이 시간에 포함된다.
+            _nextAttackTime = Time.time + _patternInterval;
             _state = BossState.Recover;
-            yield return new WaitForSeconds(_recoverTime);
+            yield return new WaitForSeconds(pattern.RecoverTime);
 
-            _agent.isStopped = false;
             _state = BossState.Chase;
+        }
+
+        private BossPattern PickRandomPattern()
+        {
+            return _patterns[Random.Range(0, _patterns.Length)];
         }
 
         private void HandleDeath()
