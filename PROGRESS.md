@@ -1,48 +1,70 @@
 # 진행 상황 (개발자 B)
 
-작성일: 2026-11-17
+작성일: 2026-11-22 (브랜치 `feature/boss`)
 
 ## 한눈에 보기
 
-Git 저장소 연결과 Unity 프로젝트 첫 커밋까지 끝났다. 보스 코드는 아직 작성하지 않았다.
+보스가 플레이어를 추적하다가 **내려찍기**와 **휘두르기** 두 패턴을 무작위로 사용한다. 패턴이 끝나면 3초 간격을 두고 다음 패턴을 쓴다. 아레나는 지름 60m 원형이다. **돌진 패턴, GameManager, 결과 UI, 보스 HP 바는 아직 없다.**
+
+플레이 테스트(재미·타이밍 판단)는 사람이 하는 것이라, 아래 수치는 모두 "동작은 확인했고 체감은 조정 중"인 초기값이다.
 
 ## 완료한 것
 
-- Unity MCP 연결 확인 (Unity 6000.3.22f1).
-- Git 저장소 초기화, `origin`을 이 저장소에 연결.
-- Unity용 `.gitignore` 추가 (`Library`, `Temp`, `Logs`, `UserSettings` 제외).
-- 첫 커밋 `c38e141`을 `main`에 푸시: `Packages/`, `ProjectSettings/`, `.gitignore`.
-- 보스 작업용 `feature/boss` 브랜치 생성.
-- 기획서 폴더 구조 중 `Assets/_Project/Scripts/{Player,Boss,Common,UI}`와 `Prefabs`, `Scenes`, `Art`, `Audio` 폴더를 로컬에 생성. 비어 있어서 아직 Git에는 올라가지 않았다.
+### 보스 상태머신과 추적 (`BossController`)
+- 상태: 대기 → 추적 → 공격 → 빈틈 → 사망. 인식 범위 20m 안에 들어오면 추적을 시작한다.
+- 다음 패턴을 먼저 무작위로 정하고, 그 패턴의 공격 거리까지 다가가 멈춘 뒤 실행한다.
+- 패턴이 끝난 시점부터 `_patternInterval`(3초)이 지나야 다음 패턴을 쓴다. 빈틈도 이 시간에 포함된다.
+- 패턴 실행 중에는 보스가 그 자리에 멈춘다(속도를 즉시 0으로).
+
+### 공격 패턴 (`BossPattern` 기반)
+- `BossPattern`: 패턴 공통 부모. `Execute(target)` 코루틴, `RecoverTime`, `AttackRange`를 가진다.
+- `SlamPattern`(내려찍기): 보스 중심 원형 범위. 예고 원이 매 프레임 보스를 따라간다.
+- `SwingPattern`(휘두르기): 보스 정면 부채꼴. 예고 방향은 시작 시점에 고정되고, 부채꼴 메시는 스크립트가 직접 만든다.
+- 두 패턴 모두 한 번의 타격은 대상당 1회만 데미지를 준다.
+
+| 항목 | 내려찍기 | 휘두르기 | 기획서 값 |
+| --- | --- | --- | --- |
+| 범위 | 반경 12m | 반경 8m, 120도 | 반경 4m / 120도 |
+| 예고(실행) 시간 | 4.0초 | 2.2초 + 연타 간격 0.3초 = 2.5초 | 1.0초 / 0.7초 |
+| 데미지 | 25 | 20 × 2연타 | 25 / 20 × 2 |
+| 빈틈 | 1.5초 | 1.2초 | 1.5초 / 1.2초 |
+| 공격 시작 거리 | 6m | 5m | 기획서에 없음 |
+| 예고 투명도 | 10% → 60% | 10% → 60% | - |
+
+범위와 시간은 플레이 테스트하며 키운 값이다. 기획서의 값은 초기값이라 인스펙터에서 조정하는 것이 원칙이지만, 플레이어 쪽 회피 성능(구르기 거리·무적 시간)과 맞춰야 하니 개발자 A도 확인해 주세요.
+
+### 아레나 (`Scene_BossTest`)
+- 바닥을 반지름 30m 원형으로 교체하고, 둘레에 높이 4m 벽 32조각(`ArenaWall`, Arena 레이어)을 세웠다.
+- NavMesh를 다시 구웠다. `NavMesh-Floor.asset`도 함께 커밋되어 있어서 따로 베이크할 필요는 없다.
+- 보스의 `NavMeshAgent.baseOffset`을 1.5에서 0.5로 고쳤다. 보스 크기가 3배라 오프셋도 3배가 되어 공중에 떠 있었다.
+- 예고 표시용 오브젝트(`SlamTelegraph`, `SwingTelegraph`)와 머티리얼 `M_BossTelegraph`를 추가했다. 평소에는 렌더러가 꺼져 있다.
 
 ## 아직 안 한 것
+- 돌진 패턴 (기획서 패턴 2).
+- `GameManager`(승리·패배, 재시작), 결과 화면, 보스 HP 바.
+- 2페이즈와 스태미나 같은 권장 기능은 필수 기능이 끝난 뒤에 한다.
+- 보스 모델은 아직 큐브다. 무료 에셋을 쓸지 도형 조합으로 만들지 정하지 않았다.
+- 보스 피격 시 흰색 플래시 연출.
 
-- `Assets/`에 올라간 파일이 없다. 테스트로 만든 `Box` 큐브는 저장하지 않은 씬에만 있고 커밋되지 않았다.
-- `IDamageable`, `Health`는 아직 없다. 기획서상 개발자 A가 D1에 만들어 푸시하기로 되어 있다.
-- 보스 상태머신, NavMeshAgent 추적, 공격 패턴 3개, GameManager, 결과 UI는 시작 전이다.
-- Asset Serialization(Force Text)과 Meta Files(Visible) 설정은 확인하지 않았다.
-- NavMesh 베이크용 `com.unity.ai.navigation` 패키지는 설치하지 않았다.
+## 확인이 필요한 것
+- 임시 플레이어에는 `Health`가 없어서 데미지가 들어가지 않는다. 개발자 A의 플레이어 프리팹이 `Health`(`IDamageable`)와 Player 레이어를 갖추면 두 패턴의 데미지 판정을 같이 확인해야 한다. 패턴의 `_targetMask`는 Player 레이어로 설정되어 있다.
+- 예고 머티리얼이 `Sprites/Default` 셰이더(내장 파이프라인)를 쓴다. 프로젝트는 URP 기준이라, URP에서 색·투명도가 의도대로 나오는지 확인이 필요하다.
+- `SlamPattern`과 `SwingPattern`이 타격 중복 제거와 투명도 처리 코드를 각각 갖고 있다. 패턴이 3개가 되면 공통 부분을 `BossPattern`으로 옮길 계획이다(공개 API 유지).
+- `ProjectSettings/SceneTemplateSettings.json`은 Unity가 자동 생성한 파일이라 커밋하지 않았다.
 
 ## 개발자 A에게 요청
-
-- `IDamageable`과 `Health`(`OnDamaged`, `OnDeath` 이벤트)를 푸시해 주세요. 보스는 같은 시그니처로 연결한다.
-  ```csharp
-  public interface IDamageable
-  {
-      void TakeDamage(int amount, Vector3 hitPoint);
-  }
-  ```
-- 같은 파일을 동시에 만들면 충돌하므로, 올리기 전에 알려 주세요.
+- 플레이어 프리팹에 `Health`와 Player 레이어를 넣어 푸시해 주세요. 보스 패턴의 데미지 판정을 같이 확인하고 싶다.
+- 회피(구르기) 거리와 무적 시간이 정해지면 알려 주세요. 내려찍기 4.0초, 휘두르기 2.5초의 예고 시간이 적당한지 맞춰 보겠다.
+- `Scene_BossTest.unity`와 `NavMesh-Floor.asset`은 제가 수정했습니다. 같은 씬을 동시에 편집하면 충돌하니 필요하면 알려 주세요.
 
 ## 다음 작업 (B)
-
-1. `IDamageable`, 임시 `Health` 확인 또는 작성
-2. `BossController` 상태머신과 NavMeshAgent 추적 (HP 500)
-3. `Scene_BossTest` 씬에서 보스 동작 확인
-4. 공격 패턴 3개, GameManager, 결과 UI
+1. 플레이 테스트 후 수치 조정 (범위, 예고·빈틈 시간, 공격 거리)
+2. 돌진 패턴 구현 (벽 충돌 시 긴 빈틈)
+3. `GameManager`와 결과 UI, 보스 HP 바
+4. 필수 기능이 끝나면 2페이즈 검토
 
 ## 협업 메모
-
 - 브랜치: A는 `feature/player`, B는 `feature/boss`. `main`은 항상 실행되는 상태로 둔다.
 - 씬: A는 `Scene_PlayerTest`, B는 `Scene_BossTest`, 통합 씬 `Scene_Arena`는 한 명만 편집한다. 담당자는 미정.
 - Unity 버전은 팀원 모두 6000.3.22f1로 맞춰 주세요.
+- `com.unity.ai.navigation`(2.0.16)은 이미 설치되어 있다.
