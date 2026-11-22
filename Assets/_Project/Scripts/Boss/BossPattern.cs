@@ -1,0 +1,20 @@
+using System.Collections;
+using UnityEngine;
+
+namespace BossRaid.Boss
+{
+    public abstract class BossPattern : MonoBehaviour
+    {
+        // 패턴마다 빈틈 길이가 달라서 패턴이 직접 들고 있고, BossController는 읽기만 한다.
+        [SerializeField] private float _recoverTime = 1.5f;
+
+        // 패턴마다 공격을 시작하는 거리가 달라 패턴이 직접 들고 있고, BossController는 읽기만 한다.
+        [SerializeField, Min(0f)] private float _attackRange = 6f;
+
+        public float RecoverTime => _recoverTime;
+        public float AttackRange => _attackRange;
+
+        // 예고 → 실행까지를 코루틴 하나로 돌려, 컨트롤러가 끝나는 시점을 기다릴 수 있게 한다.
+        public abstract IEnumerator Execute(Transform target);
+    }
+}
