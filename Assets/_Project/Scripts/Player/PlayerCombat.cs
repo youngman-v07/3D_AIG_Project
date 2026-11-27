@@ -1,6 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using BossRaid.Common;
+
+namespace BossRaid.Player
+{
 
 /// <summary>
 /// 기본 공격(좌클릭, 3타 콤보) + 차지 강공격(우클릭을 누르고 있다가 떼면 발동).
@@ -68,7 +72,9 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] float chargeRaiseTime = 0.12f;  // 칼을 들어 올리는 시간
 
     [Header("Feel")]
-    [SerializeField] LayerMask hitMask = ~0;
+    // 규약: 보스 몸체는 "Boss" 레이어. 레이어가 아직 없으면 전체 검사로 대체.
+    [SerializeField] string bossLayerName = "Boss";
+    int hitMask;
     [SerializeField] float hitStopDuration = 0.06f;
     [SerializeField] float heavyHitStopDuration = 0.14f;
     [SerializeField] float cameraShakeLight = 0.08f;
@@ -84,7 +90,7 @@ public class PlayerCombat : MonoBehaviour
     enum Phase { Idle, Charging, Windup, Active, Recovery }
 
     PlayerController player;
-    PlayerHealth health;
+    Health health;
     PlayerStamina stamina;
     ThirdPersonCamera cam;
     TrailRenderer trail;
@@ -121,9 +127,11 @@ public class PlayerCombat : MonoBehaviour
     void Awake()
     {
         player = GetComponent<PlayerController>();
-        health = GetComponent<PlayerHealth>();
+        health = GetComponent<Health>();
         stamina = GetComponent<PlayerStamina>();
         cam = FindFirstObjectByType<ThirdPersonCamera>();
+        hitMask = LayerMask.GetMask(bossLayerName);
+        if (hitMask == 0) hitMask = ~0;
         if (weaponPivot == null) weaponPivot = BuildPlaceholderSword();
         weaponPivot.localPosition = RestPos;
         weaponPivot.localRotation = RestRot;
@@ -391,7 +399,7 @@ public class PlayerCombat : MonoBehaviour
             if (to.sqrMagnitude > 0.0001f && Vector3.Angle(fwd, to) > current.angle * 0.5f) continue;
 
             hitThisSwing.Add(target);
-            target.TakeDamage(currentDamage, closest, current.heavy);
+            target.TakeDamage(Mathf.RoundToInt(currentDamage), closest);
             OnHit?.Invoke(current, target);
             HitFeedback(current.heavy);
         }
@@ -499,4 +507,5 @@ public class PlayerCombat : MonoBehaviour
         if (r.material.HasProperty("_BaseColor")) r.material.SetColor("_BaseColor", color);
         return go.transform;
     }
+}
 }

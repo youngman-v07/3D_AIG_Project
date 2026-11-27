@@ -533,11 +533,11 @@ GameObject:
   - component: {fileID: 424426368}
   - component: {fileID: 424426367}
   - component: {fileID: 424426366}
-  - component: {fileID: 424426373}
   - component: {fileID: 424426372}
   - component: {fileID: 424426371}
   - component: {fileID: 424426374}
-  m_Layer: 0
+  - component: {fileID: 424426375}
+  m_Layer: 8
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -760,28 +760,12 @@ MonoBehaviour:
   minChargeDamage: 40
   maxChargeDamage: 120
   chargeRaiseTime: 0.35
-  hitMask:
-    serializedVersion: 2
-    m_Bits: 4294967295
+  bossLayerName: Boss
   hitStopDuration: 0.06
   heavyHitStopDuration: 0.12
   cameraShakeLight: 0.08
   cameraShakeHeavy: 0.25
   weaponPivot: {fileID: 0}
---- !u!114 &424426373
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 424426365}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0ac4bd02f0a4e214b8a81673006dfba5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
-  maxHealth: 100
-  hurtInvincibleTime: 0.6
 --- !u!114 &424426374
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -798,6 +782,20 @@ MonoBehaviour:
   regenPerSecond: 35
   regenDelay: 0.7
   exhaustedRegenDelay: 1.3
+--- !u!114 &424426375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 424426365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aabcee55b3b08d498924c29fa44b14f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Common.Health
+  _maxHealth: 100
+  _hurtInvincibleTime: 0.6
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0

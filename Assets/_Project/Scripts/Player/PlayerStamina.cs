@@ -1,5 +1,9 @@
 using System;
 using UnityEngine;
+using BossRaid.Common;
+
+namespace BossRaid.Player
+{
 
 /// <summary>
 /// 스테미나. 공격/회피 시작 시 소모, 행동하지 않으면 잠시 후 회복.
@@ -61,4 +65,5 @@ public class PlayerStamina : MonoBehaviour
         IsExhausted = false;
         OnStaminaChanged?.Invoke(current, maxStamina);
     }
+}
 }

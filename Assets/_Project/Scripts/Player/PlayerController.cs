@@ -1,5 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using BossRaid.Common;
+
+namespace BossRaid.Player
+{
 
 /// <summary>
 /// 플레이어 이동 + 회피(구르기). 카메라 기준 이동, 중력, 부드러운 회전.
@@ -26,7 +30,7 @@ public class PlayerController : MonoBehaviour
 
     CharacterController controller;
     PlayerCombat combat;
-    PlayerHealth health;
+    Health health;
     PlayerStamina stamina;
     Vector3 planarVelocity;
     float verticalVelocity;
@@ -49,7 +53,7 @@ public class PlayerController : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
         combat = GetComponent<PlayerCombat>();
-        health = GetComponent<PlayerHealth>();
+        health = GetComponent<Health>();
         stamina = GetComponent<PlayerStamina>();
         if (cameraTransform == null && Camera.main != null)
             cameraTransform = Camera.main.transform;
@@ -109,7 +113,7 @@ public class PlayerController : MonoBehaviour
         transform.rotation = Quaternion.LookRotation(dodgeDir, Vector3.up);
         dodgeTimer = dodgeDuration;
         dodgeCooldownTimer = dodgeDuration + dodgeCooldown;
-        if (health != null) health.SetDodgeInvincible(true);
+        if (health != null) health.SetInvincible(true);
     }
 
     void UpdateDodge()
@@ -128,12 +132,12 @@ public class PlayerController : MonoBehaviour
         float roll = Mathf.Lerp(0f, 360f, t);
         visual.rotation = Quaternion.LookRotation(dodgeDir, Vector3.up) * Quaternion.Euler(roll, 0f, 0f);
 
-        if (health != null && elapsed >= dodgeInvincibleTime) health.SetDodgeInvincible(false);
+        if (health != null && elapsed >= dodgeInvincibleTime) health.SetInvincible(false);
 
         if (dodgeTimer <= 0f)
         {
             dodgeTimer = 0f;
-            if (health != null) health.SetDodgeInvincible(false);
+            if (health != null) health.SetInvincible(false);
             transform.rotation = Quaternion.LookRotation(dodgeDir, Vector3.up);
             planarVelocity = dodgeDir * moveSpeed * 0.5f;
         }
@@ -185,4 +189,5 @@ public class PlayerController : MonoBehaviour
         if (kb.aKey.isPressed) v.x -= 1f;
         return Vector2.ClampMagnitude(v, 1f);
     }
+}
 }
