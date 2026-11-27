@@ -533,10 +533,10 @@ GameObject:
   - component: {fileID: 424426368}
   - component: {fileID: 424426367}
   - component: {fileID: 424426366}
-  - component: {fileID: 424426372}
   - component: {fileID: 424426371}
   - component: {fileID: 424426374}
   - component: {fileID: 424426375}
+  - component: {fileID: 424426376}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -676,96 +676,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHUD
   health: {fileID: 0}
---- !u!114 &424426372
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 424426365}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7d6b586c76c840d4ea0e17a60a6e3619, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerCombat
-  slashes:
-  - name: Slash 1 (diagonal)
-    damage: 18
-    staminaCost: 12
-    windup: 0.2
-    active: 0.16
-    recovery: 0.3
-    range: 2.8
-    angle: 110
-    lungeSpeed: 3
-    moveMultiplier: 0
-    heavy: 0
-    bodyTwist: -70
-    swingStart: {x: -75, y: 70, z: 40}
-    swingEnd: {x: 35, y: -65, z: -20}
-    posStart: {x: 0.35, y: 1.5, z: 0}
-    posEnd: {x: -0.2, y: 1, z: 0.35}
-  - name: Slash 2 (horizontal)
-    damage: 22
-    staminaCost: 14
-    windup: 0.18
-    active: 0.16
-    recovery: 0.3
-    range: 2.8
-    angle: 110
-    lungeSpeed: 3
-    moveMultiplier: 0
-    heavy: 0
-    bodyTwist: 80
-    swingStart: {x: -5, y: -85, z: 90}
-    swingEnd: {x: 5, y: 85, z: 90}
-    posStart: {x: -0.35, y: 1.2, z: 0.1}
-    posEnd: {x: 0.35, y: 1.2, z: 0.3}
-  - name: Slash 3 (overhead finisher)
-    damage: 40
-    staminaCost: 22
-    windup: 0.35
-    active: 0.18
-    recovery: 0.55
-    range: 3.2
-    angle: 120
-    lungeSpeed: 4
-    moveMultiplier: 0
-    heavy: 0
-    bodyTwist: 0
-    swingStart: {x: -165, y: 0, z: 90}
-    swingEnd: {x: 45, y: 0, z: 90}
-    posStart: {x: 0, y: 1.9, z: -0.1}
-    posEnd: {x: 0, y: 0.9, z: 0.5}
-  comboInputWindow: 0.25
-  heavyAttack:
-    name: Heavy
-    damage: 70
-    staminaCost: 30
-    windup: 0.6
-    active: 0.2
-    recovery: 0.55
-    range: 3.4
-    angle: 140
-    lungeSpeed: 4.5
-    moveMultiplier: 0
-    heavy: 1
-    bodyTwist: -50
-    swingStart: {x: -170, y: 50, z: 70}
-    swingEnd: {x: 50, y: -35, z: 70}
-    posStart: {x: 0.2, y: 2, z: -0.2}
-    posEnd: {x: -0.1, y: 0.8, z: 0.55}
-  chargeTimeMax: 1.2
-  chargeMoveMultiplier: 0.3
-  minChargeDamage: 40
-  maxChargeDamage: 120
-  chargeRaiseTime: 0.35
-  bossLayerName: Boss
-  hitStopDuration: 0.06
-  heavyHitStopDuration: 0.12
-  cameraShakeLight: 0.08
-  cameraShakeHeavy: 0.25
-  weaponPivot: {fileID: 0}
 --- !u!114 &424426374
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -796,6 +706,96 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Common.Health
   _maxHealth: 100
   _hurtInvincibleTime: 0.6
+--- !u!114 &424426376
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 424426365}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d6b586c76c840d4ea0e17a60a6e3619, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Player.PlayerCombat
+  slashes:
+  - name: Slash 1 (diagonal)
+    damage: 18
+    staminaCost: 12
+    windup: 0.22
+    active: 0.17
+    recovery: 0.32
+    range: 2.8
+    angle: 110
+    lungeSpeed: 3
+    moveMultiplier: 0
+    heavy: 0
+    bodyTwist: -70
+    swingStart: {x: -80, y: 75, z: 35}
+    swingEnd: {x: 40, y: -70, z: -25}
+    posStart: {x: 0.4, y: 1.55, z: -0.05}
+    posEnd: {x: -0.25, y: 0.95, z: 0.4}
+  - name: Slash 2 (horizontal)
+    damage: 22
+    staminaCost: 14
+    windup: 0.2
+    active: 0.17
+    recovery: 0.32
+    range: 2.8
+    angle: 110
+    lungeSpeed: 3
+    moveMultiplier: 0
+    heavy: 0
+    bodyTwist: 80
+    swingStart: {x: -5, y: -95, z: 90}
+    swingEnd: {x: 5, y: 90, z: 90}
+    posStart: {x: -0.45, y: 1.2, z: 0}
+    posEnd: {x: 0.4, y: 1.2, z: 0.35}
+  - name: Slash 3 (overhead finisher)
+    damage: 40
+    staminaCost: 22
+    windup: 0.4
+    active: 0.2
+    recovery: 0.6
+    range: 3.2
+    angle: 120
+    lungeSpeed: 4
+    moveMultiplier: 0
+    heavy: 0
+    bodyTwist: 0
+    swingStart: {x: -170, y: 0, z: 90}
+    swingEnd: {x: 50, y: 0, z: 90}
+    posStart: {x: 0, y: 1.95, z: -0.15}
+    posEnd: {x: 0, y: 0.85, z: 0.55}
+  comboInputWindow: 0.25
+  heavyAttack:
+    name: Heavy
+    damage: 70
+    staminaCost: 30
+    windup: 0
+    active: 0.12
+    recovery: 0.45
+    range: 3.4
+    angle: 140
+    lungeSpeed: 5
+    moveMultiplier: 0
+    heavy: 1
+    bodyTwist: -50
+    swingStart: {x: -170, y: 45, z: 70}
+    swingEnd: {x: 55, y: -30, z: 70}
+    posStart: {x: 0.25, y: 2, z: -0.25}
+    posEnd: {x: -0.1, y: 0.8, z: 0.6}
+  chargeTimeMax: 1.2
+  chargeMoveMultiplier: 0.3
+  minChargeDamage: 40
+  maxChargeDamage: 120
+  chargeRaiseTime: 0.12
+  bossLayerName: Boss
+  hitStopDuration: 0.06
+  heavyHitStopDuration: 0.14
+  cameraShakeLight: 0.08
+  cameraShakeHeavy: 0.3
+  weaponPivot: {fileID: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
