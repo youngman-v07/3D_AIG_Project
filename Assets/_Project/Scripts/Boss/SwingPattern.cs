@@ -13,7 +13,8 @@ namespace BossRaid.Boss
         [SerializeField, Range(1f, 360f)] private float _angle = 120f;
         [SerializeField] private int _damage = 20;
         [SerializeField, Min(1)] private int _hitCount = 2;
-        [SerializeField] private float _hitInterval = 0.3f;
+        // 플레이어의 피격 무적 시간(기획 0.5초, 현재 0.6초)보다 길어야 2타가 무적에 막히지 않는다.
+        [SerializeField] private float _hitInterval = 0.7f;
         [SerializeField] private float _telegraphTime = 2.2f;
         [SerializeField, Range(0f, 1f)] private float _outlineAlpha = 0.2f;
         [SerializeField, Range(0f, 1f)] private float _fillAlpha = 0.6f;
