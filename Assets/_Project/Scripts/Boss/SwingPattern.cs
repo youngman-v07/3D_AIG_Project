@@ -38,10 +38,12 @@ namespace BossRaid.Boss
         private Transform _telegraphTransform;
         private Transform _fillTransform;
         private Mesh _sectorMesh;
+        private BossMotion _motion;
 
         private void Awake()
         {
             _block = new MaterialPropertyBlock();
+            _motion = GetComponent<BossMotion>();
             _telegraphTransform = _telegraphRenderer.transform;
             _fillTransform = _fillRenderer.transform;
             _sectorMesh = BuildSectorMesh();
@@ -58,6 +60,8 @@ namespace BossRaid.Boss
         public override IEnumerator Execute(Transform target)
         {
             FaceTarget(target);
+            // 모션의 2타 타이밍은 시트의 연타 간격(0.7초) 기준이다. 간격을 바꾸면 모션도 함께 맞춰야 한다.
+            _motion.Play(MotionClipId.Swing, _telegraphTime);
             yield return ShowTelegraph();
 
             for (int i = 0; i < _hitCount; i++)
@@ -73,6 +77,7 @@ namespace BossRaid.Boss
         public override void Cancel()
         {
             SetTelegraphVisible(false);
+            _motion.Stop();
         }
 
         // 예고 방향을 시작 시점에 고정해야 플레이어가 보고 피할 수 있다.
