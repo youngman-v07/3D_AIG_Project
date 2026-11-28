@@ -2672,6 +2672,7 @@ GameObject:
   - component: {fileID: 1033960178}
   - component: {fileID: 1033960179}
   - component: {fileID: 1033960180}
+  - component: {fileID: 1033960181}
   m_Layer: 9
   m_Name: Boss
   m_TagString: Untagged
@@ -2718,7 +2719,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 882b10fb7e4505e4aadab87c82825cbd, type: 2}
+  - {fileID: 2100000, guid: 0c29546d86d566f4ba30104ee033e9b2, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2913,6 +2914,22 @@ MonoBehaviour:
     m_Bits: 256
   _telegraphRenderer: {fileID: 575206857}
   _fillRenderer: {fileID: 1175343985}
+--- !u!114 &1033960181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1033960170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 622e26044fe22bd4dabf1f3a723da66c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Boss.BossHitFlash
+  _renderers:
+  - {fileID: 1033960172}
+  _flashMaterial: {fileID: 2100000, guid: 1ac6e89613ba0af40a0d9ed8f492eddb, type: 2}
+  _flashDuration: 0.1
 --- !u!1 &1057816613
 GameObject:
   m_ObjectHideFlags: 0
