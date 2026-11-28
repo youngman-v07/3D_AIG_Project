@@ -15,14 +15,18 @@ namespace BossRaid.Boss
         [SerializeField, Min(1)] private int _hitCount = 2;
         [SerializeField] private float _hitInterval = 0.3f;
         [SerializeField] private float _telegraphTime = 2.2f;
-        [SerializeField, Range(0f, 1f)] private float _startAlpha = 0.1f;
-        [SerializeField, Range(0f, 1f)] private float _endAlpha = 0.6f;
+        [SerializeField, Range(0f, 1f)] private float _outlineAlpha = 0.2f;
+        [SerializeField, Range(0f, 1f)] private float _fillAlpha = 0.6f;
         [SerializeField] private Color _telegraphColor = Color.red;
         // 바닥과 겹쳐 깜빡이는 Z-fighting을 피하려고 살짝 띄운다.
         [SerializeField] private float _groundOffset = 0.02f;
+        // 채움 부채꼴이 범위 부채꼴과 같은 높이면 서로 Z-fighting이 나서 조금 더 띄운다.
+        [SerializeField] private float _fillHeightOffset = 0.01f;
         [SerializeField, Min(3)] private int _arcSegments = 24;
         [SerializeField] private LayerMask _targetMask;
+        // 전체 피해 범위를 보여 주는 부채꼴. 기존 씬 참조를 유지하려고 이름을 바꾸지 않았다.
         [SerializeField] private MeshRenderer _telegraphRenderer;
+        [SerializeField] private MeshRenderer _fillRenderer;
 
         // 내려찍기와 같은 머티리얼(Sprites/Default)을 쓰므로 같은 색상 속성을 쓴다.
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -31,15 +35,18 @@ namespace BossRaid.Boss
         private readonly IDamageable[] _damagedBuffer = new IDamageable[MaxHitBuffer];
         private MaterialPropertyBlock _block;
         private Transform _telegraphTransform;
+        private Transform _fillTransform;
         private Mesh _sectorMesh;
 
         private void Awake()
         {
             _block = new MaterialPropertyBlock();
             _telegraphTransform = _telegraphRenderer.transform;
+            _fillTransform = _fillRenderer.transform;
             _sectorMesh = BuildSectorMesh();
             _telegraphRenderer.GetComponent<MeshFilter>().sharedMesh = _sectorMesh;
-            _telegraphRenderer.enabled = false;
+            _fillRenderer.GetComponent<MeshFilter>().sharedMesh = _sectorMesh;
+            SetTelegraphVisible(false);
         }
 
         private void OnDestroy()
@@ -59,7 +66,7 @@ namespace BossRaid.Boss
             }
 
             // 연타 사이에 예고가 사라지면 두 번째 타격 범위를 읽을 수 없어서 마지막 타격까지 유지한다.
-            _telegraphRenderer.enabled = false;
+            SetTelegraphVisible(false);
         }
 
         // 예고 방향을 시작 시점에 고정해야 플레이어가 보고 피할 수 있다.
@@ -74,21 +81,37 @@ namespace BossRaid.Boss
 
         private IEnumerator ShowTelegraph()
         {
-            _telegraphTransform.position = new Vector3(transform.position.x, _groundOffset, transform.position.z);
-            _telegraphTransform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
-            // 부채꼴 메시의 반지름이 1이라 스케일이 곧 반경이 된다.
-            _telegraphTransform.localScale = new Vector3(_radius, 1f, _radius);
+            Vector3 position = new Vector3(transform.position.x, _groundOffset, transform.position.z);
+            Quaternion rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f);
+            _telegraphTransform.SetPositionAndRotation(position, rotation);
+            _fillTransform.SetPositionAndRotation(position + Vector3.up * _fillHeightOffset, rotation);
 
-            SetAlpha(_startAlpha);
-            _telegraphRenderer.enabled = true;
+            SetRadius(_telegraphTransform, _radius);
+            SetRadius(_fillTransform, 0f);
+            SetAlpha(_telegraphRenderer, _outlineAlpha);
+            SetAlpha(_fillRenderer, _fillAlpha);
+            SetTelegraphVisible(true);
 
             float elapsed = 0f;
             while (elapsed < _telegraphTime)
             {
                 elapsed += Time.deltaTime;
-                SetAlpha(Mathf.Lerp(_startAlpha, _endAlpha, elapsed / _telegraphTime));
+                // 채움이 범위에 꽉 차는 순간 첫 타격이 들어가므로, 남은 시간을 그대로 보여 주도록 선형으로 키운다.
+                SetRadius(_fillTransform, Mathf.Lerp(0f, _radius, elapsed / _telegraphTime));
                 yield return null;
             }
+        }
+
+        // 부채꼴 메시의 반지름이 1이라 스케일이 곧 반경이 된다.
+        private static void SetRadius(Transform sector, float radius)
+        {
+            sector.localScale = new Vector3(radius, 1f, radius);
+        }
+
+        private void SetTelegraphVisible(bool visible)
+        {
+            _telegraphRenderer.enabled = visible;
+            _fillRenderer.enabled = visible;
         }
 
         private Mesh BuildSectorMesh()
@@ -118,13 +141,13 @@ namespace BossRaid.Boss
             return mesh;
         }
 
-        private void SetAlpha(float alpha)
+        private void SetAlpha(Renderer target, float alpha)
         {
             Color color = _telegraphColor;
             color.a = alpha;
-            _telegraphRenderer.GetPropertyBlock(_block);
+            target.GetPropertyBlock(_block);
             _block.SetColor(ColorId, color);
-            _telegraphRenderer.SetPropertyBlock(_block);
+            target.SetPropertyBlock(_block);
         }
 
         private void ApplyDamage()
