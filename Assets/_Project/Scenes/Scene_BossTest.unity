@@ -2871,7 +2871,7 @@ MonoBehaviour:
   _angle: 120
   _damage: 20
   _hitCount: 2
-  _hitInterval: 0.3
+  _hitInterval: 0.7
   _telegraphTime: 2.2
   _outlineAlpha: 0.2
   _fillAlpha: 0.6
@@ -3058,7 +3058,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Common.Health
   _maxHealth: 100
-  _hurtInvincibleTime: 0
+  _hurtInvincibleTime: 0.6
 --- !u!1 &1085615583
 GameObject:
   m_ObjectHideFlags: 0
