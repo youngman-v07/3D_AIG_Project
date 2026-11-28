@@ -15,6 +15,8 @@ namespace BossRaid.Boss
         [SerializeField] private GameManager _gameManager;
         [SerializeField] private float _detectionRange = 20f;
         [SerializeField] private float _patternInterval = 3f;
+        // 같은 패턴이 이 횟수만큼 연달아 나오면 다음에는 다른 패턴만 고른다. 1이면 같은 패턴이 연속으로 나오지 않는다.
+        [SerializeField, Min(1)] private int _maxSameInRow = 1;
 
         // 인스펙터에서 현재 상태를 확인하기 위해 직렬화한다.
         [SerializeField] private BossState _state = BossState.Idle;
@@ -26,6 +28,8 @@ namespace BossRaid.Boss
         private BossPattern _currentPattern;
         private float _nextAttackTime;
         private Coroutine _attackRoutine;
+        private int _lastPatternIndex = -1;
+        private int _sameInRow;
 
         private void Awake()
         {
@@ -96,7 +100,21 @@ namespace BossRaid.Boss
 
         private BossPattern PickRandomPattern()
         {
-            return _patterns[Random.Range(0, _patterns.Length)];
+            int index;
+            if (_lastPatternIndex >= 0 && _sameInRow >= _maxSameInRow && _patterns.Length > 1)
+            {
+                // 직전 패턴을 뺀 나머지 중에서 고르기 위해, 범위를 하나 줄여 뽑고 직전 번호 이상이면 하나 밀어낸다.
+                index = Random.Range(0, _patterns.Length - 1);
+                if (index >= _lastPatternIndex) index++;
+            }
+            else
+            {
+                index = Random.Range(0, _patterns.Length);
+            }
+
+            _sameInRow = index == _lastPatternIndex ? _sameInRow + 1 : 1;
+            _lastPatternIndex = index;
+            return _patterns[index];
         }
 
         private void HandleDeath()
