@@ -43,6 +43,12 @@ namespace BossRaid.Boss
             ApplyDamage();
         }
 
+        public override void Cancel()
+        {
+            _telegraphRenderer.enabled = false;
+            _fillRenderer.enabled = false;
+        }
+
         private IEnumerator ShowTelegraph()
         {
             Transform outline = _telegraphRenderer.transform;

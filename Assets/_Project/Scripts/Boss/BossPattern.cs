@@ -17,5 +17,8 @@ namespace BossRaid.Boss
 
         // 예고 → 실행까지를 코루틴 하나로 돌려, 컨트롤러가 끝나는 시점을 기다릴 수 있게 한다.
         public abstract IEnumerator Execute(Transform target);
+
+        // 사망이나 게임 종료로 Execute 코루틴이 중간에 끊기면 패턴이 스스로 정리할 기회가 없어서 컨트롤러가 대신 부른다.
+        public virtual void Cancel() { }
     }
 }

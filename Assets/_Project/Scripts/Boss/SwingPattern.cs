@@ -69,6 +69,11 @@ namespace BossRaid.Boss
             SetTelegraphVisible(false);
         }
 
+        public override void Cancel()
+        {
+            SetTelegraphVisible(false);
+        }
+
         // 예고 방향을 시작 시점에 고정해야 플레이어가 보고 피할 수 있다.
         private void FaceTarget(Transform target)
         {

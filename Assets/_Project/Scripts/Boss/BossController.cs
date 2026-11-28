@@ -9,9 +9,10 @@ namespace BossRaid.Boss
     [RequireComponent(typeof(Health))]
     public class BossController : MonoBehaviour
     {
-        private enum BossState { Idle, Chase, Telegraph, Attack, Recover, Dead }
+        private enum BossState { Idle, Chase, Telegraph, Attack, Recover, Dead, Stopped }
 
         [SerializeField] private Transform _target;
+        [SerializeField] private GameManager _gameManager;
         [SerializeField] private float _detectionRange = 20f;
         [SerializeField] private float _patternInterval = 3f;
 
@@ -22,6 +23,7 @@ namespace BossRaid.Boss
         private Health _health;
         private BossPattern[] _patterns;
         private BossPattern _nextPattern;
+        private BossPattern _currentPattern;
         private float _nextAttackTime;
         private Coroutine _attackRoutine;
 
@@ -35,11 +37,13 @@ namespace BossRaid.Boss
         private void OnEnable()
         {
             _health.OnDeath += HandleDeath;
+            _gameManager.OnGameEnded += HandleGameEnded;
         }
 
         private void OnDisable()
         {
             _health.OnDeath -= HandleDeath;
+            _gameManager.OnGameEnded -= HandleGameEnded;
         }
 
         private void Update()
@@ -78,7 +82,9 @@ namespace BossRaid.Boss
         {
             _state = BossState.Attack;
             _nextPattern = null;
+            _currentPattern = pattern;
             yield return pattern.Execute(_target);
+            _currentPattern = null;
 
             // 간격은 패턴이 끝난 시점부터 센다. 빈틈(Recover)도 이 시간에 포함된다.
             _nextAttackTime = Time.time + _patternInterval;
@@ -95,9 +101,26 @@ namespace BossRaid.Boss
 
         private void HandleDeath()
         {
+            Halt(BossState.Dead);
+        }
+
+        // 보스가 죽어서 끝난 경우에도 불리므로, 이미 멈춘 상태(Dead)를 Stopped로 덮어쓰지 않는다.
+        private void HandleGameEnded(bool won)
+        {
+            if (_state == BossState.Dead || _state == BossState.Stopped) return;
+
+            Halt(BossState.Stopped);
+        }
+
+        private void Halt(BossState state)
+        {
             if (_attackRoutine != null) StopCoroutine(_attackRoutine);
-            _state = BossState.Dead;
+            if (_currentPattern != null) _currentPattern.Cancel();
+            _currentPattern = null;
+
+            _state = state;
             _agent.isStopped = true;
+            _agent.velocity = Vector3.zero;
         }
 
 #if UNITY_EDITOR
