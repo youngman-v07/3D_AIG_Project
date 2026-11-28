@@ -1,6 +1,6 @@
 # 진행 상황 (개발자 B)
 
-작성일: 2026-11-28 (브랜치 `feature/boss`)
+작성일: 2026-11-29 (브랜치 `feature/boss`, PR #6으로 `main`에 머지됨)
 
 ## 한눈에 보기
 
@@ -58,9 +58,13 @@
 - `ResultScreen`(`UI`): 승리·패배 패널. `BossHealthBar`(`UI`): 화면 상단 보스 HP 바.
 - `BossHitFlash`: 맞으면 골렘 렌더러 61개 전체가 0.1초 흰색으로 번쩍인다.
 
-### 아레나 (`Scene_BossTest`)
-- 반지름 30m 원형 바닥, 높이 4m 벽 32조각(Arena 레이어), NavMesh 구움.
-- URP 전환 후 마젠타로 깨지던 바닥·벽·플레이어에 `M_ArenaDefault`(URP Lit)를 적용했다.
+### 아레나: 콜로세움 맵 (`Arena_Colosseo`)
+- 블렌더 스크립트로 수치 기반 생성했다. 스크립트는 `Tools/Blender/build_colosseo.py`, 설계는 `docs/superpowers/specs/2026-11-29-arena-colosseo-design.md`. 원본 `.blend`는 개인 PC에만 있다.
+- 바닥: 원에 가까운 타원 60m × 58m. 안쪽 벽: 높이 6m 매끈한 면. 관중석 3단(상단 15m), 그 위 아치 띠(약 19.6m).
+- 렌더 메쉬 약 17k 삼각형. 머티리얼 슬롯 `Sand`(바닥), `Stone`(나머지).
+- FBX `Art/Models/Arena_Colosseo.fbx`, 프리팹 `Prefabs/Arena_Colosseo.prefab`(FBX의 Prefab Variant). 콜라이더는 바닥 + 두께 1m·높이 6m 벽 링만 있는 단순 메쉬(`Arena_Collider`, 렌더러 꺼짐)이고, 전부 Arena 레이어다. FBX를 다시 뽑아도 콜라이더 설정은 유지된다.
+- `Scene_BossTest`에 원점으로 배치했다. 예전 바닥(60×60)은 렌더러·콜라이더를 끄고 NavMeshSurface만 남겼고, 예전 벽 32조각은 비활성화했다.
+- NavMesh를 Arena 레이어 콜라이더 기준으로 다시 구웠다. 벽 바로 바깥 360개 지점에 NavMesh가 없어 보스가 필드를 벗어나지 못하고, 돌진의 벽 충돌 판정도 새 벽 기준으로 동작한다.
 - Build Settings에 등록되어 있다(R키 재시작에 필요).
 
 ## 아직 안 한 것
@@ -71,6 +75,7 @@
 ## 확인이 필요한 것
 - 보스 이동 속도가 3.5m/s라 걷기가 빠르게 보일 수 있다. 묵직하게 하려면 2.5m/s 정도를 권장(걷기 보폭 4.5m 기준).
 - 골렘 팔 바깥쪽이 NavMeshAgent 반경(1.5m)보다 넓어서, 벽에 붙으면 팔이 벽을 파고들 수 있다.
+- NavMesh를 굽는 에이전트 반경(0.5m)이 보스 반경(1.5m)보다 작아서, 보스 몸이 벽에 최대 약 1m 파고들어 보일 수 있다. 고치려면 ProjectSettings(Navigation 에이전트 설정)를 바꿔야 해서 손대지 않았다.
 - 플레이어 공격 판정은 보스 `BoxCollider`(몸통) 기준이라 팔 기둥에는 맞지 않는다.
 - 예고 머티리얼이 `Sprites/Default` 셰이더를 쓴다. URP에서 보이기는 하지만 URP 셰이더로 바꾸는 편이 안전하다.
 - `ProjectSettings`의 `ShaderGraphSettings.asset`, `URPProjectSettings.asset`은 줄바꿈 문자만 바뀐 상태라 커밋하지 않았다.
@@ -80,6 +85,8 @@
 - 피격 무적 시간을 0.7초 이상으로 늘리면 휘두르기 2타가 막힙니다. 바꿀 때 알려 주세요.
 - 앞으로 브랜치는 `main`에서 새로 만들어 주세요(예전 `feature/player`는 `main`과 공통 기록이 없었음).
 - `Scene_PlayerTest`도 URP 전환으로 기본 머티리얼이 마젠타로 보일 수 있습니다.
+- 아레나 콜라이더는 높이 6m 벽까지만 있습니다. 3인칭 카메라가 그보다 높이 올라가면 관중석을 뚫고 보일 수 있으니 카메라 높이·충돌 처리를 확인해 주세요.
+- 플레이어 테스트에도 `Prefabs/Arena_Colosseo.prefab`을 그대로 쓰면 같은 맵에서 확인할 수 있습니다.
 
 ## 다음 작업 (B)
 1. 플레이 테스트 후 수치 조정 (보스 속도, 예고·빈틈 시간)
