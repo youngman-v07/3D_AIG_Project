@@ -1,4 +1,4 @@
-# Unity generated
+# Unity
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/
@@ -9,21 +9,32 @@
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
 
-# IDE
+# IDE / generated
 .vs/
 .idea/
 .vscode/
 *.csproj
 *.sln
+*.slnx
 *.suo
 *.user
 *.pidb
 *.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
 
-# OS / build artifacts
-.DS_Store
-Thumbs.db
+# Build outputs
 *.apk
 *.aab
 *.unitypackage
+
+# Misc
+.plastic/
+.mcp.json
+*.log
+.DS_Store
+Thumbs.db
 sysinfo.txt
