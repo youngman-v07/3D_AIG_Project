@@ -25,7 +25,8 @@
 - 원점 = 바닥 중심, 1유닛 = 1m, Unity 기준 +Z 전방이 되도록 FBX 축 변환.
 - 오브젝트: `Arena_Render`(보이는 메쉬), `Arena_Collider`(바닥 + 안쪽 벽만 단순 메쉬, Unity에서 MeshCollider용).
 - 머티리얼 슬롯 2개: `Sand`(바닥), `Stone`(나머지). 실제 머티리얼은 Unity에서.
-- 생성 스크립트: `Desktop/Blender/build_colosseo.py` (.blend 옆). Blender 4.5 헤드리스로 실행 → `Arena_Colosseo_Map.blend` 저장 + `Assets/_Project/Art/Models/Arena_Colosseo.fbx` 내보내기.
+- 생성 스크립트: `Tools/Blender/build_colosseo.py` (저장소, Assets 밖). Blender 4.5 헤드리스로 실행 → `Arena_Colosseo_Map.blend` 저장 + `Assets/_Project/Art/Models/Arena_Colosseo.fbx` 내보내기.
+  - 실행: `blender -b Arena_Colosseo_Map.blend --python Tools/Blender/build_colosseo.py -- <fbx 경로> <미리보기 폴더 또는 -> <저장할 .blend 경로>`
 - 실행 전에 사용자는 Blender에서 해당 파일을 닫는다(덮어쓰기 충돌 방지).
 
 ## 빌더 재량
