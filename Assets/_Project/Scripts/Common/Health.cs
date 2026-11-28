@@ -7,10 +7,16 @@ namespace BossRaid.Common
     public class Health : MonoBehaviour, IDamageable
     {
         [SerializeField] private int _maxHealth = 100;
+        // 연속 피격 방지용. 보스는 0, 플레이어는 프리팹/씬에서 값을 준다.
+        [SerializeField] private float _hurtInvincibleTime = 0f;
+
+        private bool _forcedInvincible;
+        private float _invincibleUntil;
 
         public int Current { get; private set; }
         public int Max => _maxHealth;
         public bool IsDead { get; private set; }
+        public bool IsInvincible => _forcedInvincible || Time.time < _invincibleUntil;
 
         public event Action<int, Vector3> OnDamaged;
         public event Action OnDeath;
@@ -22,9 +28,10 @@ namespace BossRaid.Common
 
         public void TakeDamage(int amount, Vector3 hitPoint)
         {
-            if (IsDead) return;
+            if (IsDead || IsInvincible) return;
 
             Current = Mathf.Max(0, Current - amount);
+            _invincibleUntil = Time.time + _hurtInvincibleTime;
             OnDamaged?.Invoke(amount, hitPoint);
 
             if (Current == 0)
@@ -32,6 +39,19 @@ namespace BossRaid.Common
                 IsDead = true;
                 OnDeath?.Invoke();
             }
+        }
+
+        // 회피 구르기처럼 행동 중에만 켜지는 무적
+        public void SetInvincible(bool value)
+        {
+            _forcedInvincible = value;
+        }
+
+        public void ResetHealth()
+        {
+            Current = _maxHealth;
+            IsDead = false;
+            _invincibleUntil = 0f;
         }
     }
 }
