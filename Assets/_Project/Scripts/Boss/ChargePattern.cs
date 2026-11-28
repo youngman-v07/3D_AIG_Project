@@ -36,6 +36,7 @@ namespace BossRaid.Boss
         private readonly IDamageable[] _damagedBuffer = new IDamageable[MaxHitBuffer];
         private MaterialPropertyBlock _block;
         private NavMeshAgent _agent;
+        private BossMotion _motion;
         private Transform _telegraphTransform;
         private Transform _fillTransform;
         private bool _hitWall;
@@ -48,6 +49,7 @@ namespace BossRaid.Boss
         {
             _block = new MaterialPropertyBlock();
             _agent = GetComponent<NavMeshAgent>();
+            _motion = GetComponent<BossMotion>();
             _telegraphTransform = _telegraphRenderer.transform;
             _fillTransform = _fillRenderer.transform;
             SetTelegraphVisible(false);
@@ -62,6 +64,8 @@ namespace BossRaid.Boss
 
             // 예고 띠 길이가 실제 돌진 거리와 같아야 플레이어가 피할 위치를 읽을 수 있어서 경로를 먼저 정한다.
             float distance = MeasureChargeDistance(direction);
+            // 벽 충돌 여부를 미리 알기 때문에, 처음부터 벽에 부딪혀 튕기는 모션과 일반 모션 중 하나를 고른다.
+            _motion.Play(_hitWall ? MotionClipId.ChargeWall : MotionClipId.Charge, _telegraphTime);
             yield return ShowTelegraph(direction, distance);
             yield return Charge(direction, distance);
 
@@ -71,6 +75,7 @@ namespace BossRaid.Boss
         public override void Cancel()
         {
             SetTelegraphVisible(false);
+            _motion.Stop();
         }
 
         // 예고 방향을 시작 시점에 고정해야 플레이어가 보고 피할 수 있다.

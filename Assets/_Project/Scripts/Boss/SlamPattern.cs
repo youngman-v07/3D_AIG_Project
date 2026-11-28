@@ -29,16 +29,20 @@ namespace BossRaid.Boss
         private readonly Collider[] _hitBuffer = new Collider[MaxHitBuffer];
         private readonly IDamageable[] _damagedBuffer = new IDamageable[MaxHitBuffer];
         private MaterialPropertyBlock _block;
+        private BossMotion _motion;
 
         private void Awake()
         {
             _block = new MaterialPropertyBlock();
+            _motion = GetComponent<BossMotion>();
             _telegraphRenderer.enabled = false;
             _fillRenderer.enabled = false;
         }
 
         public override IEnumerator Execute(Transform target)
         {
+            // 팔을 들어 올리는 모션이 예고 시간 동안 이어지다가, 예고가 끝나는 순간 내리치도록 예고 시간을 넘긴다.
+            _motion.Play(MotionClipId.Slam, _telegraphTime);
             yield return ShowTelegraph();
             ApplyDamage();
         }
@@ -47,6 +51,7 @@ namespace BossRaid.Boss
         {
             _telegraphRenderer.enabled = false;
             _fillRenderer.enabled = false;
+            _motion.Stop();
         }
 
         private IEnumerator ShowTelegraph()
