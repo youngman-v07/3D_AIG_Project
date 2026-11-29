@@ -1865,11 +1865,11 @@ RectTransform:
   - {fileID: 1966778589}
   m_Father: {fileID: 2042417320}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 1}
-  m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -85}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 40}
   m_SizeDelta: {x: 1000, y: 28}
-  m_Pivot: {x: 0.5, y: 1}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &574348892
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2739,6 +2739,282 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 780801612}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &803183769
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 803183778}
+  - component: {fileID: 803183777}
+  - component: {fileID: 803183776}
+  - component: {fileID: 803183775}
+  - component: {fileID: 803183774}
+  - component: {fileID: 803183773}
+  - component: {fileID: 803183772}
+  - component: {fileID: 803183771}
+  - component: {fileID: 803183770}
+  m_Layer: 8
+  m_Name: Player
+  m_TagString: Player
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &803183770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803183769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d6b586c76c840d4ea0e17a60a6e3619, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Player.PlayerCombat
+  slashes:
+  - name: Slash 1 (diagonal)
+    damage: 18
+    staminaCost: 12
+    windup: 0.22
+    active: 0.17
+    recovery: 0.32
+    range: 2.8
+    angle: 110
+    lungeSpeed: 3
+    moveMultiplier: 0
+    heavy: 0
+    bodyTwist: -70
+    swingStart: {x: -80, y: 75, z: 35}
+    swingEnd: {x: 40, y: -70, z: -25}
+    posStart: {x: 0.4, y: 1.55, z: -0.05}
+    posEnd: {x: -0.25, y: 0.95, z: 0.4}
+  - name: Slash 2 (horizontal)
+    damage: 22
+    staminaCost: 14
+    windup: 0.2
+    active: 0.17
+    recovery: 0.32
+    range: 2.8
+    angle: 110
+    lungeSpeed: 3
+    moveMultiplier: 0
+    heavy: 0
+    bodyTwist: 80
+    swingStart: {x: -5, y: -95, z: 90}
+    swingEnd: {x: 5, y: 90, z: 90}
+    posStart: {x: -0.45, y: 1.2, z: 0}
+    posEnd: {x: 0.4, y: 1.2, z: 0.35}
+  - name: Slash 3 (overhead finisher)
+    damage: 40
+    staminaCost: 22
+    windup: 0.4
+    active: 0.2
+    recovery: 0.6
+    range: 3.2
+    angle: 120
+    lungeSpeed: 4
+    moveMultiplier: 0
+    heavy: 0
+    bodyTwist: 0
+    swingStart: {x: -170, y: 0, z: 90}
+    swingEnd: {x: 50, y: 0, z: 90}
+    posStart: {x: 0, y: 1.95, z: -0.15}
+    posEnd: {x: 0, y: 0.85, z: 0.55}
+  comboInputWindow: 0.25
+  heavyAttack:
+    name: Heavy
+    damage: 70
+    staminaCost: 30
+    windup: 0
+    active: 0.12
+    recovery: 0.45
+    range: 3.4
+    angle: 140
+    lungeSpeed: 5
+    moveMultiplier: 0
+    heavy: 1
+    bodyTwist: -50
+    swingStart: {x: -170, y: 45, z: 70}
+    swingEnd: {x: 55, y: -30, z: 70}
+    posStart: {x: 0.25, y: 2, z: -0.25}
+    posEnd: {x: -0.1, y: 0.8, z: 0.6}
+  chargeTimeMax: 1.2
+  chargeMoveMultiplier: 0.3
+  minChargeDamage: 40
+  maxChargeDamage: 120
+  chargeRaiseTime: 0.12
+  bossLayerName: Boss
+  hitStopDuration: 0.06
+  heavyHitStopDuration: 0.14
+  cameraShakeLight: 0.08
+  cameraShakeHeavy: 0.3
+  weaponPivot: {fileID: 0}
+--- !u!114 &803183771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803183769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2aabcee55b3b08d498924c29fa44b14f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Common.Health
+  _maxHealth: 100
+  _hurtInvincibleTime: 0.6
+--- !u!114 &803183772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803183769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 609e88d9447d9f24083d34819db9bdd4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStamina
+  maxStamina: 100
+  regenPerSecond: 35
+  regenDelay: 0.7
+  exhaustedRegenDelay: 1.3
+--- !u!114 &803183773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803183769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1eab8eb2c456ed41a718ca44d3d5572, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHUD
+  health: {fileID: 0}
+--- !u!114 &803183774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803183769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5592f52e7cbba2e40bf5d8ba2de9d758, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  moveSpeed: 5.5
+  acceleration: 40
+  rotationSpeed: 14
+  gravity: -25
+  dodgeDistance: 5
+  dodgeDuration: 0.45
+  dodgeInvincibleTime: 0.3
+  dodgeCooldown: 0.25
+  dodgeStaminaCost: 20
+  cameraTransform: {fileID: 1939852098}
+--- !u!143 &803183775
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803183769}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 2
+  m_Radius: 0.4
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &803183776
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803183769}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &803183777
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803183769}
+  m_Mesh: {fileID: 10208, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &803183778
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803183769}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.1, z: 5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &811221743
 GameObject:
   m_ObjectHideFlags: 0
@@ -2883,11 +3159,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2042417320}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 1}
-  m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -30}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 72}
   m_SizeDelta: {x: 1000, y: 50}
-  m_Pivot: {x: 0.5, y: 1}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!114 &861700251
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3474,7 +3750,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d7ab289d848d4b94a9646949640a53c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Boss.BossController
-  _target: {fileID: 1057816617}
+  _target: {fileID: 803183778}
   _gameManager: {fileID: 1169536766}
   _detectionRange: 20
   _patternInterval: 3
@@ -3518,7 +3794,7 @@ MonoBehaviour:
   _attackRange: 6
   _radius: 12
   _damage: 25
-  _telegraphTime: 4
+  _telegraphTime: 3.5
   _outlineAlpha: 0.2
   _fillAlpha: 0.6
   _telegraphColor: {r: 1, g: 0, b: 0, a: 1}
@@ -3548,7 +3824,7 @@ MonoBehaviour:
   _damage: 20
   _hitCount: 2
   _hitInterval: 0.7
-  _telegraphTime: 2.2
+  _telegraphTime: 2
   _outlineAlpha: 0.2
   _fillAlpha: 0.6
   _telegraphColor: {r: 1, g: 0, b: 0, a: 1}
@@ -3699,7 +3975,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!23 &1057816614
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4299,7 +4575,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4233802952f200445bf7039412b04435, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Common.GameManager
-  _playerHealth: {fileID: 1057816618}
+  _playerHealth: {fileID: 803183771}
   _bossHealth: {fileID: 1033960171}
   _restartKey: 32
 --- !u!4 &1169536767
@@ -5975,6 +6251,7 @@ GameObject:
   - component: {fileID: 1939852098}
   - component: {fileID: 1939852097}
   - component: {fileID: 1939852096}
+  - component: {fileID: 1939852099}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -6056,6 +6333,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1939852099
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1939852095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5e80ab9036dd074897100049c28eccb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCamera
+  target: {fileID: 803183778}
+  pivotOffset: {x: 0, y: 1.6, z: 0}
+  distance: 7
+  sensitivity: 0.12
+  minPitch: -15
+  maxPitch: 60
+  followSmooth: 18
+  collisionRadius: 0.3
+  collisionMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  lockCursor: 1
 --- !u!1 &1966778588
 GameObject:
   m_ObjectHideFlags: 0
@@ -6627,3 +6928,4 @@ SceneRoots:
   - {fileID: 910344432}
   - {fileID: 2042417320}
   - {fileID: 648644900}
+  - {fileID: 803183778}
