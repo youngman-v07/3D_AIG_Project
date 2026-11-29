@@ -3794,7 +3794,7 @@ MonoBehaviour:
   _attackRange: 6
   _radius: 12
   _damage: 25
-  _telegraphTime: 3.5
+  _telegraphTime: 3
   _outlineAlpha: 0.2
   _fillAlpha: 0.6
   _telegraphColor: {r: 1, g: 0, b: 0, a: 1}
@@ -3824,7 +3824,7 @@ MonoBehaviour:
   _damage: 20
   _hitCount: 2
   _hitInterval: 0.7
-  _telegraphTime: 2
+  _telegraphTime: 1.5
   _outlineAlpha: 0.2
   _fillAlpha: 0.6
   _telegraphColor: {r: 1, g: 0, b: 0, a: 1}
@@ -3855,7 +3855,7 @@ MonoBehaviour:
   _hitRadius: 1.5
   _damage: 30
   _wallRecoverTime: 2.5
-  _telegraphTime: 0.8
+  _telegraphTime: 0.6
   _outlineAlpha: 0.2
   _fillAlpha: 0.6
   _telegraphColor: {r: 1, g: 0, b: 0, a: 1}
