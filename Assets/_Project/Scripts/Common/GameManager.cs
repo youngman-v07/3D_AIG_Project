@@ -10,6 +10,7 @@ namespace BossRaid.Common
         [SerializeField] private Health _playerHealth;
         [SerializeField] private Health _bossHealth;
         [SerializeField] private Key _restartKey = Key.R;
+        [SerializeField] private string _titleSceneName = "Scene_Title";
 
         public bool IsGameOver { get; private set; }
 
@@ -55,11 +56,17 @@ namespace BossRaid.Common
             OnGameEnded?.Invoke(won);
         }
 
-        private void Restart()
+        public void Restart()
         {
-            // 히트스톱 도중에 씬을 다시 불러오면 느려진 timeScale이 다음 판까지 남아서 되돌린다.
+            // 히트스톱이나 일시정지 도중에 씬을 다시 불러오면 바뀐 timeScale이 다음 판까지 남아서 되돌린다.
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        public void GoToTitle()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(_titleSceneName);
         }
     }
 }
