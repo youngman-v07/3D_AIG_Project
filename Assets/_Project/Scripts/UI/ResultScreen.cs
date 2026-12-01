@@ -8,6 +8,7 @@ namespace BossRaid.UI
     public class ResultScreen : MonoBehaviour
     {
         [SerializeField] private GameManager _gameManager;
+        [SerializeField] private PlayerInputLock _inputLock;
         [SerializeField] private GameObject _panel;
         [SerializeField] private Text _resultText;
         [SerializeField] private string _winMessage = "승리";
@@ -30,6 +31,8 @@ namespace BossRaid.UI
 
         private void Show(bool won)
         {
+            // 입력을 막지 않으면 A의 카메라가 버튼 클릭을 받아 커서를 다시 잠가 버튼을 누를 수 없다.
+            _inputLock.Lock();
             _resultText.text = won ? _winMessage : _loseMessage;
             _panel.SetActive(true);
         }

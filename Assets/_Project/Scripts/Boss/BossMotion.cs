@@ -12,10 +12,16 @@ namespace BossRaid.Boss
     public class BossMotion : MonoBehaviour
     {
         private static readonly int ChannelCount = Enum.GetValues(typeof(MotionChannel)).Length;
+        // 늦게 따라오는 단계별 채널 범위: 1 어깨, 2 팔꿈치, 3 손목.
+        private const int WristLevel = 3;
+        private static readonly int[] OverlapFirst = { (int)MotionChannel.ArmLX, (int)MotionChannel.ElbowLX, (int)MotionChannel.WristLX };
+        private static readonly int[] OverlapLast = { (int)MotionChannel.ArmRZ, (int)MotionChannel.ElbowRZ, (int)MotionChannel.WristRZ };
 
         [SerializeField] private BossMotionData _data;
         // 피벗 이름으로 찾아 쓰므로, 모델이 바뀌어도 같은 이름의 피벗만 있으면 그대로 동작한다.
         [SerializeField] private Transform _modelRoot;
+        // 떨림이 매 프레임 무작위로 튀면 지직거려 보여서, 펄린 노이즈를 이 속도로 훑어 부드럽게 흔든다.
+        [SerializeField] private float _trembleFrequency = 25f;
 
         private NavMeshAgent _agent;
         private Health _health;
@@ -27,9 +33,10 @@ namespace BossRaid.Boss
         private Transform[] _rotated;
         private Quaternion[] _restRotations;
         private Vector3 _modelRest, _breathRest, _breathScaleRest;
+        private Quaternion _modelRestRotation;
         private float _shoulderLRestY, _shoulderRRestY;
 
-        private float[] _pose, _target, _clipPose, _flinchPose, _blendFrom;
+        private float[] _pose, _target, _clipPose, _flinchPose, _blendFrom, _overlapPose;
         private MotionClip _clip;
         private float _clipTime;
         private float _clipTelegraph;
@@ -37,6 +44,9 @@ namespace BossRaid.Boss
         private float _blendTime = float.MaxValue;
         private float _walkTime;
         private float _walkWeight;
+        private float _trembleAmplitude;
+        // 사망 후에는 패턴 취소 등이 Play/Stop을 불러도 쓰러지는 모션이 끊기지 않게 막는다.
+        private bool _dead;
 
         private void Awake()
         {
@@ -65,6 +75,7 @@ namespace BossRaid.Boss
             _restRotations = new Quaternion[_rotated.Length];
             for (int i = 0; i < _rotated.Length; i++) _restRotations[i] = _rotated[i].localRotation;
             _modelRest = _model.localPosition;
+            _modelRestRotation = _model.localRotation;
             _breathRest = _breath.localPosition;
             _breathScaleRest = _breath.localScale;
             _shoulderLRestY = _shoulderL.localPosition.y;
@@ -75,30 +86,40 @@ namespace BossRaid.Boss
             _clipPose = new float[ChannelCount];
             _flinchPose = new float[ChannelCount];
             _blendFrom = new float[ChannelCount];
+            _overlapPose = new float[ChannelCount];
         }
 
         private void OnEnable()
         {
             _health.OnDamaged += HandleDamaged;
+            _health.OnDeath += HandleDeath;
         }
 
         private void OnDisable()
         {
             _health.OnDamaged -= HandleDamaged;
+            _health.OnDeath -= HandleDeath;
         }
 
         // telegraphTime: 패턴의 실제 예고 시간. 시트 값과 다르면 예고 구간만 늘리거나 줄여 타격 순간을 맞춘다.
         public void Play(MotionClipId id, float telegraphTime)
         {
+            if (_dead) return;
             _clip = _data.GetClip(id);
             _clipTime = 0f;
             _clipTelegraph = telegraphTime > 0f ? telegraphTime : _clip.TelegraphEnd;
             StartBlend();
         }
 
+        // 소환 직전 기를 모을 때처럼 몸 전체를 떨게 한다. 0이면 멈춘다. 단위는 m.
+        public void SetTremble(float amplitude)
+        {
+            _trembleAmplitude = amplitude;
+        }
+
         public void Stop()
         {
-            if (_clip == null) return;
+            if (_dead || _clip == null) return;
             _clip = null;
             StartBlend();
         }
@@ -106,6 +127,15 @@ namespace BossRaid.Boss
         private void HandleDamaged(int amount, Vector3 hitPoint)
         {
             _flinchTime = 0f;
+        }
+
+        private void HandleDeath()
+        {
+            Play(MotionClipId.Death, 0f);
+            _dead = true;
+            _trembleAmplitude = 0f;
+            // 마지막 한 방의 움찔이 쓰러지는 모션 위에 더해지면 첫 순간이 튀어서 지운다.
+            _flinchTime = float.MaxValue;
         }
 
         private void LateUpdate()
@@ -117,14 +147,16 @@ namespace BossRaid.Boss
             {
                 _clipTime += dt;
                 float clipTime = ToClipTime(_clipTime);
-                if (clipTime >= _clip.Duration)
+                // 늦게 따라오는 손목까지 끝 자세에 닿은 뒤에 클립을 끝내야 마지막 순간 손목이 튀지 않는다.
+                float settleTime = _clip.Duration + WristLevel * _data.OverlapDelay;
+                if (clipTime >= settleTime && !_clip.HoldLastPose)
                 {
                     _clip = null;
                     StartBlend();
                 }
                 else
                 {
-                    _clip.Sample(clipTime, _target);
+                    SampleOverlapped(_clip, clipTime, _target);
                 }
             }
 
@@ -149,6 +181,18 @@ namespace BossRaid.Boss
 
             float breathAmount = _clip == null ? 1f - _walkWeight : 0f;
             ApplyPose(breathAmount);
+        }
+
+        // 몸통·다리는 제때, 어깨·팔꿈치·손목은 한 단계씩 늦은 시각의 값을 써서 동작이 몸에서 손끝으로 흘러가게 한다.
+        private void SampleOverlapped(MotionClip clip, float clipTime, float[] result)
+        {
+            clip.Sample(clipTime, result);
+            for (int level = 1; level <= WristLevel; level++)
+            {
+                clip.Sample(clipTime - level * _data.OverlapDelay, _overlapPose);
+                int first = OverlapFirst[level - 1], last = OverlapLast[level - 1];
+                for (int c = first; c <= last; c++) result[c] = _overlapPose[c];
+            }
         }
 
         private float ToClipTime(float realTime)
@@ -250,7 +294,9 @@ namespace BossRaid.Boss
             SetRotation(11, _pose[(int)MotionChannel.HockLX], 0f, 0f);
             SetRotation(12, _pose[(int)MotionChannel.HockRX], 0f, 0f);
 
-            _model.localPosition = _modelRest + Vector3.up * _pose[(int)MotionChannel.ModelY];
+            _model.localPosition = _modelRest + Vector3.up * _pose[(int)MotionChannel.ModelY] + TrembleOffset();
+            // 쓰러질 때 몸 전체가 앞으로 엎어지도록 모델 루트를 기울인다. 다른 피벗과 같은 X 회전 규칙을 따른다.
+            _model.localRotation = _modelRestRotation * Quaternion.AngleAxis(_pose[(int)MotionChannel.ModelPitch], Vector3.right);
 
             // 숨쉬기는 몸통 덩어리와 어깨만 움직여 손발이 바닥에서 떨어지지 않게 한다.
             float breath = breathAmount * Mathf.Sin(2f * Mathf.PI * Time.time / _data.BreathPeriod);
@@ -269,6 +315,17 @@ namespace BossRaid.Boss
                          * Quaternion.AngleAxis(-y, Vector3.up)
                          * Quaternion.AngleAxis(-z, Vector3.forward);
             _rotated[index].localRotation = _restRotations[index] * q;
+        }
+
+        private Vector3 TrembleOffset()
+        {
+            if (_trembleAmplitude <= 0f) return Vector3.zero;
+
+            float t = Time.time * _trembleFrequency;
+            // x와 z가 같이 움직이면 대각선으로만 흔들려서, 노이즈의 다른 줄을 읽어 서로 엇갈리게 한다.
+            float x = Mathf.PerlinNoise(t, 0f) * 2f - 1f;
+            float z = Mathf.PerlinNoise(0f, t) * 2f - 1f;
+            return new Vector3(x, 0f, z) * _trembleAmplitude;
         }
 
         private static void SetLocalY(Transform t, float y)

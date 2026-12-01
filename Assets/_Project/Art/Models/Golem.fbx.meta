@@ -3,7 +3,37 @@ guid: 95f7f2b6c00b4e44bb5283e065ca0ca6
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_GolemCrystal
+    second: {fileID: 2100000, guid: 0da191605cae013478741170b2f4660a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_GolemGlow
+    second: {fileID: 2100000, guid: c9626fc0a168a914cbbef2332e5f1734, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_GolemStone
+    second: {fileID: 2100000, guid: e9fd9648b224bff47926786313b45e1b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_GolemStoneDark
+    second: {fileID: 2100000, guid: 7275fad1587426a4c92f89d6874524f5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_GolemStoneLight
+    second: {fileID: 2100000, guid: 2a4a4481f44a77749b8ec7f64200c223, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_GolemTripo
+    second: {fileID: 2100000, guid: 1b7544ec857b80e4d83c6bcddb3ab0f4, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

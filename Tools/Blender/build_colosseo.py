@@ -7,22 +7,22 @@ import bpy
 from mathutils import Vector
 
 # 수치는 설계서(docs/superpowers/specs/2026-11-29-arena-colosseo-design.md) 초기값. 바꾸고 다시 실행하면 된다.
-FLOOR_A = 30.0          # 바닥 타원 반축 X (m). 돌진 최대 15m보다 커야 중앙 돌진이 벽에 닿지 않는다
-FLOOR_B = 29.0          # 바닥 타원 반축 Y (m)
+FLOOR_A = 45.0          # 바닥 타원 반축 X (m). 돌진 최대 15m보다 커야 중앙 돌진이 벽에 닿지 않는다
+FLOOR_B = 43.5          # 바닥 타원 반축 Y (m)
 WALL_H = 6.0            # 캐릭터와 관중석을 나누는 안쪽 벽 높이
 TIERS = 3
 STEPS_PER_TIER = 6
 STEP_DEPTH = 0.75       # 단 하나의 깊이 4.5m = 6 x 0.75
 STEP_RISE = 0.5         # 단 하나의 높이 +3m = 6 x 0.5
 WALKWAY_D = 2.0         # 관중석 상단 뒤 통로 폭 (아치 띠가 올라간다)
-BAYS = 60
+BAYS = 90               # 바닥을 넓혀도 아치 하나 크기가 그대로이도록 둘레에 맞춰 늘린다
 PILLAR_FRAC = 0.25      # 한 칸 중 기둥이 차지하는 비율
 ARCH_DEPTH = 1.0
 ARCH_TOP_EXTRA = 0.6    # 아치 꼭대기 위 띠 두께
 SPRING_ABOVE_TOP = 2.5  # 관중석 상단에서 아치 시작점까지 높이
 ARCH_SAMPLES = 12
-SEGMENTS = 128
-COLLIDER_SEGMENTS = 64
+SEGMENTS = 192
+COLLIDER_SEGMENTS = 96
 COLLIDER_WALL_T = 1.0
 
 TOP_D = TIERS * STEPS_PER_TIER * STEP_DEPTH
