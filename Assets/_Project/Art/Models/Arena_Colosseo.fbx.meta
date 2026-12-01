@@ -3,7 +3,17 @@ guid: 1456a6c70e259464ab5f700ed8511064
 ModelImporter:
   serializedVersion: 24300
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Sand
+    second: {fileID: 2100000, guid: 7c3d3fc7df0dd3a429dbfab3b4e0049f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Stone
+    second: {fileID: 2100000, guid: d3be11d3a1f8a514c9a2f766bad540dd, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

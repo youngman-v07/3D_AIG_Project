@@ -8,6 +8,8 @@ namespace BossRaid.Player
 public class PlayerHUD : MonoBehaviour
 {
     [SerializeField] Health health;
+    // UI/PlayerStatusBar(UGUI)가 HP·스태미나를 그리는 씬에서는 꺼서 두 번 그려지지 않게 한다. 차지 게이지·DEFEAT는 그대로.
+    [SerializeField] bool drawStatusBars = true;
     float flash;
 
     void Awake()
@@ -30,6 +32,8 @@ public class PlayerHUD : MonoBehaviour
         if (health == null) return;
         flash = Mathf.Max(0f, flash - Time.unscaledDeltaTime);
 
+        if (drawStatusBars)
+        {
         var bg = new Rect(30, 30, 320, 24);
         GUI.color = new Color(0f, 0f, 0f, 0.6f);
         GUI.DrawTexture(bg, Texture2D.whiteTexture);
@@ -39,8 +43,9 @@ public class PlayerHUD : MonoBehaviour
 
         GUI.color = Color.white;
         GUI.Label(new Rect(bg.x, bg.y + 28, 320, 24), $"HP {Mathf.CeilToInt(health.Current)} / {Mathf.CeilToInt(health.Max)}");
+        }
 
-        if (stamina != null)
+        if (drawStatusBars && stamina != null)
         {
             var sb = new Rect(30, 90, 260, 12);
             GUI.color = new Color(0f, 0f, 0f, 0.6f);

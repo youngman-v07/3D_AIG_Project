@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using BossRaid.Common;
 using UnityEngine;
 using UnityEngine.AI;
@@ -9,7 +11,7 @@ namespace BossRaid.Boss
     [RequireComponent(typeof(Health))]
     public class BossController : MonoBehaviour
     {
-        private enum BossState { Idle, Chase, Telegraph, Attack, Recover, Dead, Stopped }
+        private enum BossState { Idle, Chase, Telegraph, Attack, Recover, Dead, Stopped, Hold, Stationary }
 
         [SerializeField] private Transform _target;
         [SerializeField] private GameManager _gameManager;
@@ -30,6 +32,17 @@ namespace BossRaid.Boss
         private Coroutine _attackRoutine;
         private int _lastPatternIndex = -1;
         private int _sameInRow;
+        // 고를 때마다 새로 만들지 않도록 후보 목록을 재사용한다.
+        private readonly List<int> _candidates = new List<int>();
+        // BossPhase가 소환 중 행동을 바꿀 때 쓰는 값. _stationaryPattern이 있으면 제자리 모드다.
+        private bool _holdRequested;
+        private BossPattern _stationaryPattern;
+        private float _stationaryInterval;
+
+        // 소환 중 웅크린 자세처럼, 공격 모션이 끝난 뒤 다른 자세로 되돌려야 하는 쪽이 듣는다.
+        public event Action OnAttackFinished;
+
+        public bool IsHolding => _state == BossState.Hold;
 
         private void Awake()
         {
@@ -62,10 +75,12 @@ namespace BossRaid.Boss
                 {
                     _agent.SetDestination(_target.position);
                     // 다음 패턴을 먼저 정해 두어야 그 패턴의 사거리까지만 다가간다.
-                    if (_nextPattern == null) _nextPattern = PickRandomPattern();
+                    float distance = FlatDistanceToTarget();
+                    // 다가가는 사이 플레이어가 최소 거리 안으로 들어오면, 그 패턴은 어색하므로 다시 고른다.
+                    if (_nextPattern == null || distance < _nextPattern.MinRange) _nextPattern = PickRandomPattern(distance);
 
                     // 간격이 끝나길 기다리는 동안 계속 걸으면 플레이어를 뚫고 지나가므로 사거리 안에서는 멈춰 선다.
-                    bool inRange = FlatDistanceToTarget() <= _nextPattern.AttackRange;
+                    bool inRange = distance <= _nextPattern.AttackRange;
                     _agent.isStopped = inRange;
                     if (inRange)
                     {
@@ -78,7 +93,61 @@ namespace BossRaid.Boss
                     }
                     break;
                 }
+
+                case BossState.Stationary:
+                    // 제자리 모드는 거리와 상관없이 정해진 패턴만 쓴다. 이동하지 않으므로 사거리를 보지 않는다.
+                    if (Time.time >= _nextAttackTime) _attackRoutine = StartCoroutine(AttackRoutine(_stationaryPattern));
+                    break;
             }
+        }
+
+        // 진행 중인 공격은 끊지 않는다. 예고를 본 플레이어가 억울하지 않도록 끝까지 보여 준 뒤 멈춘다.
+        public void Hold()
+        {
+            if (IsHaltedOrHolding()) return;
+
+            _holdRequested = true;
+            if (_state != BossState.Attack && _state != BossState.Recover) EnterHold();
+        }
+
+        // 이동 없이 pattern만 interval 간격으로 쓴다. 소환 중 웅크린 채 바위만 던지는 데 쓴다.
+        public void RunStationary(BossPattern pattern, float interval)
+        {
+            if (_state == BossState.Dead || _state == BossState.Stopped) return;
+
+            _holdRequested = false;
+            _stationaryPattern = pattern;
+            _stationaryInterval = interval;
+            _nextAttackTime = Time.time + interval;
+            StopAgent();
+            if (_state != BossState.Attack && _state != BossState.Recover) _state = BossState.Stationary;
+        }
+
+        public void Resume()
+        {
+            if (_state == BossState.Dead || _state == BossState.Stopped) return;
+
+            _holdRequested = false;
+            _stationaryPattern = null;
+            _nextPattern = null;
+            if (_state == BossState.Hold || _state == BossState.Stationary)
+            {
+                _agent.isStopped = false;
+                _state = BossState.Chase;
+            }
+        }
+
+        private bool IsHaltedOrHolding()
+        {
+            return _state == BossState.Dead || _state == BossState.Stopped || _state == BossState.Hold;
+        }
+
+        private void EnterHold()
+        {
+            _holdRequested = false;
+            _nextPattern = null;
+            _state = BossState.Hold;
+            StopAgent();
         }
 
         // 예고와 공격은 패턴 내부에서 이어지므로 컨트롤러는 패턴이 끝나길 기다렸다가 빈틈만 센다.
@@ -87,34 +156,52 @@ namespace BossRaid.Boss
             _state = BossState.Attack;
             _nextPattern = null;
             _currentPattern = pattern;
+            // 거리 때문에 고른 패턴을 버리는 경우가 있어, 연속 횟수는 고를 때가 아니라 실제로 쓸 때 센다.
+            int index = System.Array.IndexOf(_patterns, pattern);
+            _sameInRow = index == _lastPatternIndex ? _sameInRow + 1 : 1;
+            _lastPatternIndex = index;
             yield return pattern.Execute(_target);
             _currentPattern = null;
+            OnAttackFinished?.Invoke();
+
+            // 소환 직전에는 빈틈을 기다리지 않고 바로 멈춘다. 보스가 곧 무적이 되어 빈틈이 의미가 없다.
+            if (_holdRequested)
+            {
+                EnterHold();
+                yield break;
+            }
 
             // 간격은 패턴이 끝난 시점부터 센다. 빈틈(Recover)도 이 시간에 포함된다.
-            _nextAttackTime = Time.time + _patternInterval;
+            bool stationary = _stationaryPattern != null;
+            _nextAttackTime = Time.time + (stationary ? _stationaryInterval : _patternInterval);
             _state = BossState.Recover;
             yield return new WaitForSeconds(pattern.RecoverTime);
 
-            _state = BossState.Chase;
+            // 빈틈 중에 Hold/RunStationary/Resume이 불렸을 수 있어 그 요청을 따른다.
+            if (_holdRequested) EnterHold();
+            else _state = _stationaryPattern != null ? BossState.Stationary : BossState.Chase;
         }
 
-        private BossPattern PickRandomPattern()
+        private BossPattern PickRandomPattern(float distance)
         {
-            int index;
-            if (_lastPatternIndex >= 0 && _sameInRow >= _maxSameInRow && _patterns.Length > 1)
+            _candidates.Clear();
+            for (int i = 0; i < _patterns.Length; i++)
             {
-                // 직전 패턴을 뺀 나머지 중에서 고르기 위해, 범위를 하나 줄여 뽑고 직전 번호 이상이면 하나 밀어낸다.
-                index = Random.Range(0, _patterns.Length - 1);
-                if (index >= _lastPatternIndex) index++;
+                if (distance >= _patterns[i].MinRange) _candidates.Add(i);
             }
-            else
+            // 모든 패턴에 최소 거리가 걸려 고를 게 없으면 멈춰 서 버리므로, 그때는 거리를 무시한다.
+            if (_candidates.Count == 0)
             {
-                index = Random.Range(0, _patterns.Length);
+                for (int i = 0; i < _patterns.Length; i++) _candidates.Add(i);
             }
 
-            _sameInRow = index == _lastPatternIndex ? _sameInRow + 1 : 1;
-            _lastPatternIndex = index;
-            return _patterns[index];
+            // 직전 패턴만 남은 경우에는 연속 제한보다 거리 조건을 우선한다.
+            if (_lastPatternIndex >= 0 && _sameInRow >= _maxSameInRow && _candidates.Count > 1)
+            {
+                _candidates.Remove(_lastPatternIndex);
+            }
+
+            return _patterns[_candidates[UnityEngine.Random.Range(0, _candidates.Count)]];
         }
 
         private void HandleDeath()
@@ -137,6 +224,12 @@ namespace BossRaid.Boss
             _currentPattern = null;
 
             _state = state;
+            StopAgent();
+        }
+
+        // isStopped만으로는 감속하며 미끄러지므로 속도도 즉시 0으로 만든다.
+        private void StopAgent()
+        {
             _agent.isStopped = true;
             _agent.velocity = Vector3.zero;
         }
