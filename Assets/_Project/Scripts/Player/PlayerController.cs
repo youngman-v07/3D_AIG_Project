@@ -25,6 +25,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] float dodgeCooldown = 0.25f;
     [SerializeField] float dodgeStaminaCost = 20f;
 
+    // 구르기 애니메이션이 있는 모델은 몸 전체를 돌리면 클립과 겹쳐서 끈다
+    [SerializeField] bool _spinDuringDodge = true;
+
     [Header("References")]
     [SerializeField] Transform cameraTransform;
 
@@ -44,10 +47,22 @@ public class PlayerController : MonoBehaviour
     float attackMoveMultiplier = 1f;
     Vector3 attackLunge;
 
+    // 피격 경직 상태 (PlayerHitReaction이 설정)
+    float _staggerTimer;
+    float _staggerDuration;
+    Vector3 _knockbackStartVelocity;
+
+    bool _isUsingItem;
+
+    public bool IsStaggered => _staggerTimer > 0f;
+    public bool IsUsingItem => _isUsingItem;
     public Vector2 MoveInput { get; private set; }
     public Vector3 PlanarVelocity => planarVelocity;
     public Transform CameraTransform => cameraTransform;
     public bool IsDodging => dodgeTimer > 0f;
+    public float MoveSpeed => moveSpeed;
+    /// <summary>구르기 시작 알림. 값은 구르기 지속 시간(초).</summary>
+    public event System.Action<float> OnDodgeStarted;
 
     void Awake()
     {
@@ -71,6 +86,12 @@ public class PlayerController : MonoBehaviour
 
         MoveInput = ReadMoveInput();
         dodgeCooldownTimer -= Time.deltaTime;
+
+        if (IsStaggered)
+        {
+            UpdateStagger();
+            return;
+        }
 
         TryStartDodge();
 
@@ -98,7 +119,7 @@ public class PlayerController : MonoBehaviour
     {
         var kb = Keyboard.current;
         if (kb == null || !kb.spaceKey.wasPressedThisFrame) return;
-        if (IsDodging || dodgeCooldownTimer > 0f) return;
+        if (IsDodging || _isUsingItem || dodgeCooldownTimer > 0f) return;
         if (combat != null && combat.IsAttacking && !combat.CanCancelWithDodge) return;
         if (stamina != null && !stamina.TrySpend(dodgeStaminaCost)) return;
 
@@ -114,6 +135,7 @@ public class PlayerController : MonoBehaviour
         dodgeTimer = dodgeDuration;
         dodgeCooldownTimer = dodgeDuration + dodgeCooldown;
         if (health != null) health.SetInvincible(true);
+        OnDodgeStarted?.Invoke(dodgeDuration);
     }
 
     void UpdateDodge()
@@ -128,9 +150,12 @@ public class PlayerController : MonoBehaviour
         ApplyMotion(planarVelocity);
 
         // 구르기 연출: 몸통을 앞으로 한 바퀴
-        var visual = transform;
-        float roll = Mathf.Lerp(0f, 360f, t);
-        visual.rotation = Quaternion.LookRotation(dodgeDir, Vector3.up) * Quaternion.Euler(roll, 0f, 0f);
+        if (_spinDuringDodge)
+        {
+            var visual = transform;
+            float roll = Mathf.Lerp(0f, 360f, t);
+            visual.rotation = Quaternion.LookRotation(dodgeDir, Vector3.up) * Quaternion.Euler(roll, 0f, 0f);
+        }
 
         if (health != null && elapsed >= dodgeInvincibleTime) health.SetInvincible(false);
 
@@ -141,6 +166,43 @@ public class PlayerController : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(dodgeDir, Vector3.up);
             planarVelocity = dodgeDir * moveSpeed * 0.5f;
         }
+    }
+
+    /// <summary>아이템 사용 중에는 구르기와 공격을 막고 이동만 느리게 허용한다.</summary>
+    public void SetItemUse(bool isUsing, float moveMultiplier)
+    {
+        _isUsingItem = isUsing;
+        attackMoveMultiplier = isUsing ? moveMultiplier : 1f;
+        attackLunge = Vector3.zero;
+    }
+
+    // ---------------- 피격 경직 ----------------
+    /// <summary>경직과 넉백 시작. 진행 중인 구르기는 끊는다.</summary>
+    public void ApplyHitReaction(Vector3 direction, float distance, float duration)
+    {
+        direction.y = 0f;
+
+        // 무적이 끝난 뒤 구르기 후반에 맞을 수 있어서, 구르기 상태를 정리해야 무적이 남지 않는다
+        if (IsDodging)
+        {
+            dodgeTimer = 0f;
+            if (health != null) health.SetInvincible(false);
+            transform.rotation = Quaternion.LookRotation(dodgeDir, Vector3.up);
+        }
+
+        _staggerDuration = Mathf.Max(0.01f, duration);
+        _staggerTimer = _staggerDuration;
+        // 선형 감속이라 초기 속도를 2배로 잡아야 총 이동거리가 distance가 된다
+        _knockbackStartVelocity = direction.normalized * (2f * distance / _staggerDuration);
+        attackLunge = Vector3.zero;
+        attackMoveMultiplier = 1f;
+    }
+
+    void UpdateStagger()
+    {
+        _staggerTimer = Mathf.Max(0f, _staggerTimer - Time.deltaTime);
+        planarVelocity = _knockbackStartVelocity * (_staggerTimer / _staggerDuration);
+        ApplyMotion(planarVelocity);
     }
 
     // ---------------- 공통 ----------------
