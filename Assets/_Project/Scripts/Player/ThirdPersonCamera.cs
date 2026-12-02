@@ -22,9 +22,14 @@ public class ThirdPersonCamera : MonoBehaviour
     [SerializeField] LayerMask collisionMask = ~0;
     [SerializeField] bool lockCursor = true;
 
+    [Header("Lock-On")]
+    [SerializeField] float _lockPitch = 18f;
+    [SerializeField] float _lockYawSmooth = 8f;
+
     float yaw;
     float pitch = 20f;
     Vector3 smoothedPivot;
+    LockOn _lockOn;
 
     /// <summary>외부(카메라 흔들림)에서 더해주는 오프셋(월드 좌표).</summary>
     public Vector3 ShakeOffset { get; set; }
@@ -38,6 +43,7 @@ public class ThirdPersonCamera : MonoBehaviour
         {
             smoothedPivot = target.position + pivotOffset;
             yaw = target.eulerAngles.y;
+            _lockOn = target.GetComponent<LockOn>();
         }
         SetCursorLocked(lockCursor);
     }
@@ -55,15 +61,26 @@ public class ThirdPersonCamera : MonoBehaviour
     {
         if (target == null) return;
 
-        if (Cursor.lockState == CursorLockMode.Locked && Mouse.current != null)
+        Vector3 pivotTarget = target.position + pivotOffset;
+        smoothedPivot = Vector3.Lerp(smoothedPivot, pivotTarget, 1f - Mathf.Exp(-followSmooth * Time.unscaledDeltaTime));
+
+        if (_lockOn != null && _lockOn.HasTarget)
+        {
+            // 락온 중에는 마우스 입력을 무시해야 보스가 시야에서 벗어나지 않는다
+            Vector3 toTarget = _lockOn.TargetPoint - smoothedPivot;
+            if (toTarget.x * toTarget.x + toTarget.z * toTarget.z > 0.0001f)
+            {
+                float desiredYaw = Mathf.Atan2(toTarget.x, toTarget.z) * Mathf.Rad2Deg;
+                yaw = Mathf.LerpAngle(yaw, desiredYaw, 1f - Mathf.Exp(-_lockYawSmooth * Time.unscaledDeltaTime));
+            }
+            pitch = Mathf.Lerp(pitch, _lockPitch, 1f - Mathf.Exp(-_lockYawSmooth * Time.unscaledDeltaTime));
+        }
+        else if (Cursor.lockState == CursorLockMode.Locked && Mouse.current != null)
         {
             Vector2 d = Mouse.current.delta.ReadValue() * sensitivity;
             yaw += d.x;
             pitch = Mathf.Clamp(pitch - d.y, minPitch, maxPitch);
         }
-
-        Vector3 pivotTarget = target.position + pivotOffset;
-        smoothedPivot = Vector3.Lerp(smoothedPivot, pivotTarget, 1f - Mathf.Exp(-followSmooth * Time.unscaledDeltaTime));
 
         Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
         Vector3 dir = rot * Vector3.back;
