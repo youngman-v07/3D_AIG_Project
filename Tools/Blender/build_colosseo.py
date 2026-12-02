@@ -165,10 +165,26 @@ def build_collider(detail):
     return link_mesh("Arena_Collider", bm)
 
 
+def build_gates(detail):
+    """build_render 뒤에 부른다. 문 부품은 Unity에서 움직여야 해서 아레나에 합치지 않고 원점을 따로 둔다."""
+    materials = [make_material(name, rgb) for name, rgb in detail.COLORS.items()]
+    gates = []
+    for name, bm, pivot in detail.GATE_PARTS:
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bmesh.ops.translate(bm, verts=bm.verts, vec=-pivot)
+        obj = link_mesh(name, bm)
+        obj.location = pivot
+        for mat in materials:
+            obj.data.materials.append(mat)
+        gates.append(obj)
+    return gates
+
+
 def turn_around(obj):
     # FBX 축 변환 뒤 Unity에서 플레이어가 +Z를 볼 때 정면에 정문, 왼쪽에 높은 창 벽이 오도록 180도 돌린다.
     for v in obj.data.vertices:
         v.co.x, v.co.y = -v.co.x, -v.co.y
+    obj.location.x, obj.location.y = -obj.location.x, -obj.location.y
     obj.data.update()
 
 
@@ -222,20 +238,25 @@ def main():
     fbx_path, preview_dir, blend_out = args
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import colosseo_detail as detail
-    for name in ("Arena_Render", "Arena_Collider", "Cube"):
-        if name in bpy.data.objects:
-            bpy.data.objects.remove(bpy.data.objects[name])
+    for obj in list(bpy.data.objects):
+        if obj.name in ("Arena_Render", "Arena_Collider", "Cube") or obj.name.startswith("Gate_"):
+            bpy.data.objects.remove(obj)
     render = build_render(detail)
+    gates = build_gates(detail)
     collider = build_collider(detail)
-    turn_around(render)
-    turn_around(collider)
+    for obj in (render, collider, *gates):
+        turn_around(obj)
     report(render, collider)
+    for obj in gates:
+        tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
+        # 이미 180도 돌린 값이라 되돌려서 fire_unity와 같은 좌표로 찍는다.
+        print(f"REPORT gate={obj.name} tris={tris} unity={-obj.location.x:.2f},{obj.location.z:.2f},{-obj.location.y:.2f}")
     for fire in detail.FIRES:
         # Blender (x, y, z)를 180도 돌린 뒤 FBX로 내보내면 Unity에서 (x, z, y)가 된다.
         print(f"REPORT fire_unity={fire.x:.2f},{fire.z:.2f},{fire.y:.2f}")
     bpy.ops.object.select_all(action="DESELECT")
-    render.select_set(True)
-    collider.select_set(True)
+    for obj in (render, collider, *gates):
+        obj.select_set(True)
     bpy.ops.export_scene.fbx(
         filepath=fbx_path, use_selection=True, object_types={"MESH"},
         apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",

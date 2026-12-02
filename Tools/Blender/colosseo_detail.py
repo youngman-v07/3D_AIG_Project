@@ -47,8 +47,13 @@ BRAZIER_S, BRAZIER_D, BRAZIER_R = 7.4 * TALL, -0.75, 0.62
 SMALL_ROCK = 0.3
 AISLES, AISLE_W = 20, 2.4         # 방사형 계단 수와 폭
 GATE_CLEAR = 6.5 * TALL           # 정문 구조물이 차지하는 반폭. 앞줄의 좌석과 계단은 비운다
+# 문짝 뒷면의 깊이(약 1m 두께). 앞면은 철창에 닿지 않게 두고 두께는 뒤로만 늘린다.
+DOOR_BACK = 0.52
+# 경첩은 경기장 쪽 앞면에 둔다. 뒷면에 두면 안쪽으로 열릴 때 두께만큼 문설주를 파고든다.
+DOOR_HINGE = -0.2
 
 FIRES = []                      # 실시간 조명을 둘 불꽃 위치
+GATE_PARTS = []                 # Unity에서 따로 움직이는 정문 부품: (이름, bmesh, 원점)
 UPPER = {}
 LEAF_COUNT = [0]
 
@@ -163,35 +168,52 @@ def moss_clump(w, s, z, count):
              random.uniform(0.1, 0.26), "Moss")
 
 
-def portcullis(w, half, spring, bottom, d):
+def portcullis(w, half, spring, d, spike=0.4):
+    # 바닥 속으로 내려가는 철창이라 창끝은 위를 향한다. 창끝이 아치선에 닿도록 살은 그만큼 짧다.
     x = -half + 0.25
     while x < half - 0.1:
-        top = spring + math.sqrt(max(0.0, half * half - x * x))
-        w.box(x - 0.06, x + 0.06, bottom, top, d - 0.08, d + 0.02, "Iron")
-        w.prism([(x - 0.1, bottom), (x, bottom - 0.4), (x + 0.1, bottom)], d - 0.07, d, "Iron")
+        top = spring + math.sqrt(max(0.0, half * half - x * x)) - spike
+        w.box(x - 0.06, x + 0.06, 0.0, top, d - 0.08, d + 0.02, "Iron")
+        w.prism([(x + 0.1, top), (x, top + spike), (x - 0.1, top)], d - 0.07, d, "Iron")
         x += 0.5
-    z = bottom + 0.25
-    while z < spring + half - 0.2:
-        reach = half if z <= spring else math.sqrt(max(0.0, half * half - (z - spring) ** 2))
+    z = 0.25
+    while z < spring + half - spike - 0.2:
+        high = z - spring + spike
+        reach = half if high <= 0 else math.sqrt(max(0.0, half * half - high * high))
         w.box(-reach, reach, z - 0.05, z + 0.05, d - 0.1, d - 0.02, "Iron")
         z += 0.55
 
 
-def wood_door(w, half, spring):
+def wood_door(left, right, half, spring):
+    # 문짝이 따로 열리도록 가운데(s=0)에 걸친 부재는 잘라서 양쪽에 나눠 담는다.
+    def split(s0, s1, z0, z1, d0, d1, mat):
+        if s0 < 0:
+            left.box(s0, min(s1, 0.0), z0, z1, d0, d1, mat)
+        if s1 > 0:
+            right.box(max(s0, 0.0), s1, z0, z1, d0, d1, mat)
+
     x = -half
     while x < half - 0.05:
         x1 = min(half, x + 0.46)
         mid = (x + x1) / 2
         top = spring + math.sqrt(max(0.0, half * half - mid * mid))
-        w.box(x + 0.02, x1 - 0.02, 0.0, top, -0.14 - random.uniform(0, 0.025), -0.02, "Wood")
+        split(x + 0.02, x1 - 0.02, 0.0, top, -0.14 - random.uniform(0, 0.025), DOOR_BACK, "Wood")
         x = x1
     for z in (0.7, 2.2, 3.7):
-        w.box(-half + 0.05, half - 0.05, z, z + 0.2, -0.21, -0.1, "Iron")
+        split(-half + 0.05, half - 0.05, z, z + 0.2, -0.21, -0.1, "Iron")
         x = -half + 0.3
         while x < half - 0.2:
-            w.box(x, x + 0.1, z + 0.05, z + 0.15, -0.26, -0.2, "Iron")
+            split(x, x + 0.1, z + 0.05, z + 0.15, -0.26, -0.2, "Iron")
             x += 0.46
-    w.box(-0.04, 0.04, 0.0, spring + half - 0.1, -0.19, -0.1, "Iron")
+    split(-0.04, 0.04, 0.0, spring + half - 0.1, -0.19, -0.1, "Iron")
+
+
+def gate_part(theta, name, s, d, z):
+    bm = bmesh.new()
+    w = GateWall(bm, theta)
+    side = "N" if theta == GATE_THETAS[0] else "S"
+    GATE_PARTS.append((f"Gate_{side}_{name}", bm, w.p(s, d, z)))
+    return w
 
 
 def broken_crown(w, s0, s1, z, low, high, d0=-0.1, d1=0.7, mat="Stone"):
@@ -218,9 +240,12 @@ def gate_niche(bm):
         w.box(-3.8, 3.8, 7.9, 9.2, -0.15, 1.5, "Stone")
         # 아치와 상인방 사이로 뒤의 객석이 비쳐 보이지 않게 막는다.
         w.box(-3.8, 3.8, 5.9, 7.9, 0.02, 0.4, "Stone")
-        w.arch_fill(0, half, spring, -0.06, 0.0, "Void")
-        wood_door(w, half, spring)
-        portcullis(w, half, spring, 4.2, -0.3)
+        gate_part(theta, "Back", 0.0, -0.03, 0.0).arch_fill(0, half, spring, -0.06, 0.0, "Void")
+        # L/R은 경기장 안에서 문을 마주 본 기준. 원점은 바깥쪽 경첩이다.
+        wood_door(gate_part(theta, "DoorL", -half, DOOR_HINGE, 0.0), gate_part(theta, "DoorR", half, DOOR_HINGE, 0.0),
+                  half, spring)
+        # 전투 중 모습인, 바닥에서 아치까지 막은 상태로 만든다.
+        portcullis(gate_part(theta, "Portcullis", 0.0, -0.3, 0.0), half, spring, -0.3)
         w.jambs(0, half, spring, 0.62, 0.48, "StoneLight")
         w.voussoirs(0, half, spring, 0.8, 0.5, "StoneLight", n=13, jitter=0.07)
         w.box(-3.9, 3.9, 9.2, 9.65, -0.45, 1.6, "StoneLight")
@@ -1014,6 +1039,7 @@ def double_sided(bm):
 def build_layers():
     """(이름, bmesh) 목록. 순서와 시드는 비교 렌더에서 고른 것과 같다."""
     FIRES.clear()
+    GATE_PARTS.clear()
     LEAF_COUNT[0] = 0
     layers = []
     for name, seed, fill in (("Wall", 41, stone_layer), ("Upper", 8, upper_layer), ("Floor", 5, floor_with_cracks),
