@@ -13,6 +13,10 @@ namespace BossRaid.UI
         [SerializeField] private Text _resultText;
         [SerializeField] private string _winMessage = "승리";
         [SerializeField] private string _loseMessage = "패배";
+        // 승리하면 아레나 문으로 나가는 씬에서는 끈다.
+        [SerializeField] private bool _showOnWin = true;
+
+        public bool IsShowing => _panel.activeSelf;
 
         private void Awake()
         {
@@ -31,6 +35,8 @@ namespace BossRaid.UI
 
         private void Show(bool won)
         {
+            if (won && !_showOnWin) return;
+
             // 입력을 막지 않으면 A의 카메라가 버튼 클릭을 받아 커서를 다시 잠가 버튼을 누를 수 없다.
             _inputLock.Lock();
             _resultText.text = won ? _winMessage : _loseMessage;

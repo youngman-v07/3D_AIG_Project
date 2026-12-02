@@ -1331,7 +1331,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f64796e2fd016604187a90a07b4760a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossRaid.UI.TitleMenu
-  _battleSceneName: Scene_BossTest
+  _battleSceneName: Scene_Lobby
 --- !u!114 &1367144613
 MonoBehaviour:
   m_ObjectHideFlags: 0

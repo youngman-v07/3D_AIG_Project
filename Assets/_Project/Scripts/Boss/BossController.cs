@@ -27,6 +27,8 @@ namespace BossRaid.Boss
         private Health _health;
         private BossPattern[] _patterns;
         private BossPattern _nextPattern;
+        // 페이즈를 바꾼 직후 첫 공격을 고정할 때 쓴다.
+        private BossPattern _forcedPattern;
         private BossPattern _currentPattern;
         private float _nextAttackTime;
         private Coroutine _attackRoutine;
@@ -77,7 +79,16 @@ namespace BossRaid.Boss
                     // 다음 패턴을 먼저 정해 두어야 그 패턴의 사거리까지만 다가간다.
                     float distance = FlatDistanceToTarget();
                     // 다가가는 사이 플레이어가 최소 거리 안으로 들어오면, 그 패턴은 어색하므로 다시 고른다.
-                    if (_nextPattern == null || distance < _nextPattern.MinRange) _nextPattern = PickRandomPattern(distance);
+                    if (_forcedPattern != null) _nextPattern = _forcedPattern;
+                    else if (_nextPattern == null || !_nextPattern.IsAvailable || distance < _nextPattern.MinRange)
+                        _nextPattern = PickRandomPattern(distance);
+
+                    // 쓸 수 있는 패턴이 하나도 없으면 생길 때까지 따라가기만 한다.
+                    if (_nextPattern == null)
+                    {
+                        _agent.isStopped = false;
+                        break;
+                    }
 
                     // 간격이 끝나길 기다리는 동안 계속 걸으면 플레이어를 뚫고 지나가므로 사거리 안에서는 멈춰 선다.
                     bool inRange = distance <= _nextPattern.AttackRange;
@@ -99,6 +110,21 @@ namespace BossRaid.Boss
                     if (Time.time >= _nextAttackTime) _attackRoutine = StartCoroutine(AttackRoutine(_stationaryPattern));
                     break;
             }
+        }
+
+        // 패턴 목록을 통째로 바꾼다. 부르지 않으면 같은 오브젝트의 모든 패턴을 쓴다.
+        public void SetPatterns(BossPattern[] patterns, BossPattern first = null)
+        {
+            _patterns = patterns;
+            _forcedPattern = first;
+            _nextPattern = null;
+            _lastPatternIndex = -1;
+            _sameInRow = 0;
+        }
+
+        public void SetPatternInterval(float interval)
+        {
+            _patternInterval = interval;
         }
 
         // 진행 중인 공격은 끊지 않는다. 예고를 본 플레이어가 억울하지 않도록 끝까지 보여 준 뒤 멈춘다.
@@ -155,6 +181,7 @@ namespace BossRaid.Boss
         {
             _state = BossState.Attack;
             _nextPattern = null;
+            if (pattern == _forcedPattern) _forcedPattern = null;
             _currentPattern = pattern;
             // 거리 때문에 고른 패턴을 버리는 경우가 있어, 연속 횟수는 고를 때가 아니라 실제로 쓸 때 센다.
             int index = System.Array.IndexOf(_patterns, pattern);
@@ -187,13 +214,17 @@ namespace BossRaid.Boss
             _candidates.Clear();
             for (int i = 0; i < _patterns.Length; i++)
             {
-                if (distance >= _patterns[i].MinRange) _candidates.Add(i);
+                if (_patterns[i].IsAvailable && distance >= _patterns[i].MinRange) _candidates.Add(i);
             }
             // 모든 패턴에 최소 거리가 걸려 고를 게 없으면 멈춰 서 버리므로, 그때는 거리를 무시한다.
             if (_candidates.Count == 0)
             {
-                for (int i = 0; i < _patterns.Length; i++) _candidates.Add(i);
+                for (int i = 0; i < _patterns.Length; i++)
+                {
+                    if (_patterns[i].IsAvailable) _candidates.Add(i);
+                }
             }
+            if (_candidates.Count == 0) return null;
 
             // 직전 패턴만 남은 경우에는 연속 제한보다 거리 조건을 우선한다.
             if (_lastPatternIndex >= 0 && _sameInRow >= _maxSameInRow && _candidates.Count > 1)
