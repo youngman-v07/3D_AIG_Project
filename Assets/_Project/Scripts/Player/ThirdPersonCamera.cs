@@ -1,5 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using BossRaid.Common;
+
+namespace BossRaid.Player
+{
 
 /// <summary>
 /// 3인칭 오비트 카메라. 마우스로 회전, 벽 충돌 시 거리 보정.
@@ -77,4 +81,5 @@ public class ThirdPersonCamera : MonoBehaviour
         Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
         Cursor.visible = !locked;
     }
+}
 }

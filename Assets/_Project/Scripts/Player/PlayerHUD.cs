@@ -1,14 +1,18 @@
 using UnityEngine;
+using BossRaid.Common;
+
+namespace BossRaid.Player
+{
 
 /// <summary>간단한 플레이어 체력바 (OnGUI). 나중에 UGUI로 교체 가능.</summary>
 public class PlayerHUD : MonoBehaviour
 {
-    [SerializeField] PlayerHealth health;
+    [SerializeField] Health health;
     float flash;
 
     void Awake()
     {
-        if (health == null) health = GetComponent<PlayerHealth>();
+        if (health == null) health = GetComponent<Health>();
         combat = GetComponent<PlayerCombat>();
         stamina = GetComponent<PlayerStamina>();
     }
@@ -19,7 +23,7 @@ public class PlayerHUD : MonoBehaviour
 
     void OnEnable() { if (health != null) health.OnDamaged += OnDamaged; }
     void OnDisable() { if (health != null) health.OnDamaged -= OnDamaged; }
-    void OnDamaged(float _) => flash = 0.35f;
+    void OnDamaged(int _, Vector3 __) => flash = 0.35f;
 
     void OnGUI()
     {
@@ -31,7 +35,7 @@ public class PlayerHUD : MonoBehaviour
         GUI.DrawTexture(bg, Texture2D.whiteTexture);
 
         GUI.color = flash > 0f ? Color.white : new Color(0.85f, 0.15f, 0.15f);
-        GUI.DrawTexture(new Rect(bg.x + 2, bg.y + 2, (bg.width - 4) * health.Normalized, bg.height - 4), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(bg.x + 2, bg.y + 2, (bg.width - 4) * (health.Current / (float)health.Max), bg.height - 4), Texture2D.whiteTexture);
 
         GUI.color = Color.white;
         GUI.Label(new Rect(bg.x, bg.y + 28, 320, 24), $"HP {Mathf.CeilToInt(health.Current)} / {Mathf.CeilToInt(health.Max)}");
@@ -63,4 +67,5 @@ public class PlayerHUD : MonoBehaviour
             GUI.Label(new Rect(0, 0, Screen.width, Screen.height), "DEFEAT", style);
         }
     }
+}
 }
