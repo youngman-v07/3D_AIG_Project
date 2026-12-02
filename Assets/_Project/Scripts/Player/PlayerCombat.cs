@@ -80,6 +80,10 @@ public class PlayerCombat : MonoBehaviour
     [SerializeField] float cameraShakeLight = 0.08f;
     [SerializeField] float cameraShakeHeavy = 0.3f;
 
+    [Header("Visual")]
+    // 애니메이션 모델을 쓰면 코드로 만든 임시 대검과 몸통 비틀기가 모델 동작과 겹치므로 끈다
+    [SerializeField] bool _useProceduralPose = true;
+
     [Header("References")]
     [SerializeField] Transform weaponPivot;
 
@@ -123,6 +127,8 @@ public class PlayerCombat : MonoBehaviour
     /// <summary>회피로 공격을 끊을 수 있는지 (판정 중이 아닐 때).</summary>
     public bool CanCancelWithDodge => phase != Phase.Active;
     public event System.Action<AttackData, IDamageable> OnHit;
+    /// <summary>공격 시작 알림. 두 번째 값은 약공격 콤보 순번이고, 강공격은 -1.</summary>
+    public event System.Action<AttackData, int> OnAttackStarted;
 
     void Awake()
     {
@@ -132,7 +138,7 @@ public class PlayerCombat : MonoBehaviour
         cam = FindFirstObjectByType<ThirdPersonCamera>();
         hitMask = LayerMask.GetMask(bossLayerName);
         if (hitMask == 0) hitMask = ~0;
-        if (weaponPivot == null) weaponPivot = BuildPlaceholderSword();
+        if (weaponPivot == null) weaponPivot = _useProceduralPose ? BuildPlaceholderSword() : BuildEmptyPivot();
         weaponPivot.localPosition = RestPos;
         weaponPivot.localRotation = RestRot;
     }
@@ -201,7 +207,8 @@ public class PlayerCombat : MonoBehaviour
         SetBladeGlow(c);
 
         // 몸을 살짝 뒤로 비틀며 힘 모으기
-        transform.rotation = Quaternion.Euler(0f, baseYaw + heavyAttack.bodyTwist * -0.5f * e, 0f);
+        float chargeTwist = _useProceduralPose ? heavyAttack.bodyTwist * -0.5f * e : 0f;
+        transform.rotation = Quaternion.Euler(0f, baseYaw + chargeTwist, 0f);
 
         player.SetAttackMotion(chargeMoveMultiplier, Vector3.zero);
 
@@ -224,6 +231,7 @@ public class PlayerCombat : MonoBehaviour
         heavyTwistFrom = baseYaw; // 이미 틀어진 몸통 각도에서 이어서
         SetTrail(true);
         EnterPhase(Phase.Active, heavyAttack.active);
+        OnAttackStarted?.Invoke(heavyAttack, -1);
     }
 
     void UpdateWindup()
@@ -301,7 +309,7 @@ public class PlayerCombat : MonoBehaviour
 
     void TryStartFromBuffer()
     {
-        if (player.IsDodging) return;
+        if (player.IsDodging || player.IsStaggered || player.IsUsingItem) return;
         if (!bufferedHeavy && !bufferedLight) return;
         if (stamina != null && !stamina.CanAct) { bufferedHeavy = bufferedLight = false; return; } // 스테미나 부족
 
@@ -352,6 +360,7 @@ public class PlayerCombat : MonoBehaviour
         poseFromPos = weaponPivot.localPosition;
         poseFromRot = weaponPivot.localRotation;
         EnterPhase(Phase.Windup, data.windup);
+        OnAttackStarted?.Invoke(data, System.Array.IndexOf(slashes, data));
     }
 
     void EnterPhase(Phase next, float duration)
@@ -430,6 +439,7 @@ public class PlayerCombat : MonoBehaviour
     // ---------------- 유틸 / 임시 모델 ----------------
     void SetPose(Vector3 pos, Quaternion rot)
     {
+        if (!_useProceduralPose) return;
         weaponPivot.localPosition = pos;
         weaponPivot.localRotation = rot;
     }
@@ -437,6 +447,7 @@ public class PlayerCombat : MonoBehaviour
     /// <param name="n">-0.5(준비) ~ +0.5(끝) 범위의 몸통 비틀기 비율</param>
     void ApplyBodyTwist(float n)
     {
+        if (!_useProceduralPose) { transform.rotation = Quaternion.Euler(0f, baseYaw, 0f); return; }
         transform.rotation = Quaternion.Euler(0f, baseYaw + current.bodyTwist * n, 0f);
     }
 
@@ -462,6 +473,13 @@ public class PlayerCombat : MonoBehaviour
         Color col = Color.Lerp(bladeBaseColor, new Color(1f, 0.45f, 0.1f), c);
         bladeRenderer.material.color = col;
         if (bladeRenderer.material.HasProperty("_BaseColor")) bladeRenderer.material.SetColor("_BaseColor", col);
+    }
+
+    Transform BuildEmptyPivot()
+    {
+        var pivot = new GameObject("WeaponPivot").transform;
+        pivot.SetParent(transform, false);
+        return pivot;
     }
 
     Transform BuildPlaceholderSword()
