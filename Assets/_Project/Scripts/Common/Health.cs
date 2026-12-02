@@ -20,6 +20,7 @@ namespace BossRaid.Common
 
         public event Action<int, Vector3> OnDamaged;
         public event Action OnDeath;
+        public event Action<int> OnHealed;
 
         private void Awake()
         {
@@ -39,6 +40,18 @@ namespace BossRaid.Common
                 IsDead = true;
                 OnDeath?.Invoke();
             }
+        }
+
+        public void Heal(int amount)
+        {
+            if (IsDead || amount <= 0) return;
+
+            int before = Current;
+            Current = Mathf.Min(_maxHealth, Current + amount);
+
+            // 이미 가득 찬 상태면 UI가 불필요하게 갱신되지 않도록 알리지 않는다
+            int healed = Current - before;
+            if (healed > 0) OnHealed?.Invoke(healed);
         }
 
         // 회피 구르기처럼 행동 중에만 켜지는 무적
