@@ -79,7 +79,7 @@ WhiteWolf             WolfCompanion(IDamageable), NavMeshAgent                  
 
 | 순서 | 장면 | 시간 |
 |---|---|---|
-| 1 | 기사가 무릎 꿇고 쓰러지고 검이 바닥에 꽂힘 | 1.5초 |
+| 1 | 기사가 무릎 꿇고 쓰러지고 검이 바닥에 꽂힘 | 3.0초 |
 | 2 | 아레나 중앙에 검은 구체. 하얀 늑대와 기사의 검은 기운이 빨려 들어감. 검은 남음 | 2.0초 |
 | 3 | 구체가 깨지며 검은 늑대 등장. 하늘이 어두워지며 붉은 달이 뜨기 시작 | 1.5초 |
 | 4 | 하울링 → 충격파가 플레이어를 중앙 반대 방향의 벽까지 밀쳐냄 (데미지 없음) | 2.0초 |
@@ -97,7 +97,7 @@ WhiteWolf             WolfCompanion(IDamageable), NavMeshAgent                  
 
 | 공격 | 내용 | 예고 | 데미지 | 빈틈 |
 |---|---|---|---|---|
-| 검 물고 연속 베기 | 넓고 빠른 2연 베기 뒤 몸을 돌리는 전방위 베기 | 부채꼴(반경 6m) 0.6 / 0.5초 → 원(반경 6.5m) 1.0초 | 18 / 18 / 30 | 1.8초 |
+| 검 물고 연속 베기 | 넓고 빠른 2연 베기 뒤 몸을 돌리는 전방위 베기 | 부채꼴(반경 7.5m) 0.6 / 0.5초 → 원(반경 6.5m) 1.0초 | 18 / 18 / 30 | 1.8초 |
 | 3연속 돌진 | 방향을 새로 잡아 세 번 돌진(각 30m, 28m/s), 마지막에 미끄러짐 | 띠가 하나씩: 0.9 / 0.6 / 0.6초 | 각 22 | 2.5초 |
 | 그림자 덮치기 | 그림자로 가라앉아 발밑에서 솟음 | 1.2초 따라오다 멈춘 원(반경 3.5m)이 0.6초 동안 참 | 28 | 1.8초 |
 | 그림자 분신 협공 | 본체와 분신 2마리가 다른 방향에서 차례로 돌진. 분신은 맞지 않음 | 띠 3개가 0.7초 간격으로 참 | 각 20 | 2.0초 |
@@ -136,3 +136,30 @@ WhiteWolf             WolfCompanion(IDamageable), NavMeshAgent                  
 
 ## 만드는 사람에게 맡기는 것
 - 임시 모델의 자세 표현, 모션 구현 방식(6단계에서 별도 설계), 컷신 카메라 구도, 클래스 나누기 세부.
+
+## 흑기사 모델 연결 (2026-12-04, A안 승인)
+
+- 방식: 전용 컴포넌트 `KnightMotion` 이 Animator(`Art/AC_BlackKnight.controller`)를 재생. 공격 패턴이 동작·타격 순번을 지정하고, 예고 시간에 맞춰 재생 속도를 조절. 그 밖에는 이동 속도로 대기·걷기.
+- 버린 안: B 임시 검 인터페이스를 흉내 내는 부품(어떤 공격인지 알 수 없음), C 애니메이션 이벤트가 타격 시점을 결정(기존 패턴 대수정).
+- 코드: `KnightComboPattern` / `KnightWavePattern` / `KnightLeapPattern` 의 `PlaceholderSword` 호출을 `KnightMotion` 으로, `KnightPhase.KnightFalls` 에서 쓰러짐 클립 재생. 늑대의 `PlaceholderSword` 는 유지.
+- 씬(`Scene_KnightTest`, 허락 후): `KnightBody` 아래 모델 추가·임시 상자 끄기, `KnightMotion` 추가, `BossHitFlash` 렌더러 지정, `_fallenAngles`·`_fallenDrop` 0, `_swordAheadDistance` 1.45(손잡이 위치, 칼끝은 약 1.62 앞), 꽂힌 검 소품 교체.
+- 현재: 코드·씬 연결 완료. 플레이 모드에서 대기·걷기·연속 베기·검기·도약 클립 전환과 콘솔 오류 없음만 확인. 타이밍·감각, 2페이즈 쓰러짐 컷신은 사람 확인 필요.
+- 플레이어: `Scene_KnightTest`·`Scene_Lobby` 의 `Player` 를 `Player_Knight` 프리팹으로 제자리 변환하고 `UI_FlaskHUD` 추가, 인트로·컷신·결과·대기실 입력 차단 목록에 `PlayerFlask`·`LockOn` 추가.
+- 플레이어 크기(2026-12-04 사용자 요청): `Player_Knight` 루트 스케일 1.5, 세 씬의 시작 높이 1.65. 공격 사거리는 약 1.3배(3.7 / 3.7 / 4.2 / 강공격 4.5, 사용자 요청으로 소수 첫째 자리 올림), 이동 속도·회피 거리·카메라 값은 그대로. `Scene_BossTest` 와 `Scene_KnightTest` 는 NavMesh 에셋을 공유하므로 함께 연 채 저장하면 한쪽 참조가 지워진다.
+
+## 늑대 모델 연결 (2026-12-04)
+
+- 에셋: `Art/Models/BlackWolf.fbx`, `WhiteWolf.fbx`, `Art/Textures/Wolf/`, `M_BlackWolf`·`M_WhiteWolf`, `AC_BlackWolf`·`AC_WhiteWolf`. Blender 스크립트는 아직 `.superpowers/wolf3d/`(git 추적 밖)에 있다.
+- `WolfMotion`: 기사의 `KnightMotion`과 같은 방식. 클립 목록·이동 클립은 씬의 인스턴스마다 정한다(KnightBoss, WhiteWolf, ShadowClone 2개).
+- 연속 베기의 한 바퀴 회전은 클립에 있어 코드 회전을 뺐다. 기절·하울링의 몸 기울이기도 클립으로 대체해 `WolfCompanion._body/_staggeredAngles`, `KnightPhase._howlAngles`를 없앴다.
+- 검 줍기: `KnightPhase._mouthSword`(weapon 뼈 아래 `MouthSword` 표식, 배율 1.815)로 꽂힌 검이 `_biteAt`까지 옮겨 오고, 컷신 뒤 `_mouthSwordModel`(검은 늑대 검 메시)을 켠다.
+- 동작이 보이도록 추가한 정지: 그림자 가라앉기 `_sinkTime` 0.35초, 하얀 늑대 돌진 후 `_skidTime` 0.7초, 덮치기 착지 후 `_landTime` 0.5초.
+- 하얀 늑대 모델 배율 0.65. 콜라이더(1×1.5×2.4)는 그대로라 몸(폭 1.3, 높이 2.0)보다 작다. 검은 늑대는 벽 가까이에서 머리·검이 벽에 파묻힌다.
+- 플레이 모드에서 1·2페이즈 클립 전환과 콘솔 에러 없음을 확인했다. 타이밍과 손맛은 사람이 판정해야 한다.
+
+## 플레이 피드백 반영 (2026-12-04)
+
+- 2페이즈 추격 중 검이 바닥에 박히던 원인: 검 뼈(`weapon`)가 X 축을 향해 Unity 의 바인드 포즈가 클립과 180도 어긋났다. `wolf_export.py`에서 내보낼 때만 뼈를 위로 세워 해결하고 두 늑대 FBX 를 다시 뽑았다. `MouthSword` 표식도 새 뼈 축에 맞췄다. 검이 설계대로 늑대 왼쪽에 온다.
+- 2페이즈 휴식: 2~3번 공격마다 3~5초 멈춰 선다(`KnightPhase._wolfBurstMin/Max`, `_wolfRestMin/Max`, `BossController.SetRestCycle` 추가). 휴식은 패턴 빈틈과 겹쳐 긴 쪽을 쓴다. 골렘은 부르지 않으므로 그대로다.
+- 휴식 변경(사용자 피드백): 2~3번 공격 뒤 3초 서 있고(패턴 빈틈이 더 길면 그만큼), 이어 5초는 공격 없이 반경 9m를 두고 플레이어를 쫓아다닌다(`_wolfRestStandTime`, `_wolfRestRoamTime`, `_wolfRoamRadius`). 위 3~5초 무작위 휴식을 대체한다.
+- 달리기(`Wolf_Run`)의 칼날을 약 67도에서 44도로 눕혔다(`wolf_anim_more.py`의 `RUN_BLADE_DROP`). 돌진 클립은 그대로다.
