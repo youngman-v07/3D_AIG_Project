@@ -194,7 +194,7 @@
 - 새 에셋: `Prefabs/CrescentWave`, `Prefabs/EclipseSword`, 임시 머티리얼 `M_*Placeholder`. 모델링 참고 자료는 `docs/superpowers/specs/2026-12-02-black-knight-model-refs.md`.
 - 검은 반구의 지름은 18m(`KnightPhase`의 `_orbSize`).
 - **모델·동작 (2026-12-04)**: 흑기사, 하얀 늑대, 검은 늑대(분신 포함)의 FBX를 넣고 `KnightMotion`·`WolfMotion`이 클립을 재생한다. 임시 상자 모델은 씬에 꺼 둔 채로 남겼다. Blender 스크립트는 `Tools/Blender/knight/`, `Tools/Blender/wolf/`.
-- **2페이즈 휴식**: 2~3번 공격 뒤 3초 서 있고, 이어 5초는 공격 없이 반경 9m를 두고 쫓아다닌다(`KnightPhase`의 `_wolfRest*`). 사용자가 플레이하고 지금 값을 유지하기로 했다.
+- **2페이즈 휴식**: 2~3번 공격 뒤 3초 서 있고, 이어 5초는 공격 없이 반경 9m를 두고 쫓아다닌다(`KnightPhase`의 `_wolfRest*`). 사용자가 지금 값을 유지하기로 했다.
 - 동작이 보이도록 넣은 정지: 그림자 가라앉기 0.35초, 하얀 늑대 돌진 후 0.7초, 덮치기 착지 후 0.5초.
 - 플레이어는 `Prefabs/Player_Knight`를 `Scene_KnightTest`·`Scene_Lobby`에도 적용했고, 크기 1.5배, 공격 사거리 3.7 / 3.7 / 4.2 / 4.5m로 바꿨다.
 - **벽 뚫림 수정**: 늑대 몸이 플레이어를 벽에 밀면 겹침 해소로 벽 밖·바닥 아래로 빠졌다. `KnightBoss`의 `PlayerWallGuard`가 벽·바닥을 가로지른 이동을 되돌린다(벽에 밀어붙이는 코드 재현 40방향: 수정 전 27회 이탈 → 수정 후 0회).
