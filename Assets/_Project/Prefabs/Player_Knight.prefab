@@ -39,7 +39,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1.1, z: -24}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3970268293481440207}
@@ -213,7 +213,7 @@ MonoBehaviour:
     windup: 0.22
     active: 0.17
     recovery: 0.32
-    range: 2.8
+    range: 3.7
     angle: 110
     lungeSpeed: 3
     moveMultiplier: 0
@@ -229,7 +229,7 @@ MonoBehaviour:
     windup: 0.2
     active: 0.17
     recovery: 0.32
-    range: 2.8
+    range: 3.7
     angle: 110
     lungeSpeed: 3
     moveMultiplier: 0
@@ -245,7 +245,7 @@ MonoBehaviour:
     windup: 0.4
     active: 0.2
     recovery: 0.6
-    range: 3.2
+    range: 4.2
     angle: 120
     lungeSpeed: 4
     moveMultiplier: 0
@@ -263,7 +263,7 @@ MonoBehaviour:
     windup: 0
     active: 0.12
     recovery: 0.45
-    range: 3.4
+    range: 4.5
     angle: 140
     lungeSpeed: 5
     moveMultiplier: 0
