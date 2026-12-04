@@ -16,11 +16,13 @@ namespace BossRaid.Boss
         protected GroundTelegraph Telegraph => _telegraph;
         protected WolfCompanion Wolf { get; private set; }
         protected NavMeshAgent Agent { get; private set; }
+        protected WolfMotion Motion { get; private set; }
 
         protected virtual void Awake()
         {
             Wolf = GetComponent<WolfCompanion>();
             Agent = GetComponent<NavMeshAgent>();
+            Motion = GetComponent<WolfMotion>();
         }
 
         // 자리를 잡는 동안에는 예고가 없으므로 예고 잠금을 잡기 전에 실행한다.
@@ -35,6 +37,7 @@ namespace BossRaid.Boss
         public virtual void Cancel()
         {
             _telegraph.Hide();
+            Motion.Rest();
         }
     }
 }

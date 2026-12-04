@@ -15,12 +15,12 @@ namespace BossRaid.Boss
         // 가까이서 날리면 보고 피할 시간이 없어서, 플레이어가 이만큼 떨어져 있을 때만 고른다.
         [SerializeField, Min(0f)] private float _minRange = 8f;
         [SerializeField] private GroundTelegraph _telegraph;
-        [SerializeField] private PlaceholderSword _sword;
         [SerializeField] private GameManager _gameManager;
 
         private readonly Stack<CrescentWave> _pool = new Stack<CrescentWave>();
         private readonly List<CrescentWave> _waves = new List<CrescentWave>();
         private Health _health;
+        private KnightMotion _motion;
 
         public override float MinRange => _minRange;
         public float TelegraphTime => _telegraphTime;
@@ -28,6 +28,7 @@ namespace BossRaid.Boss
         private void Awake()
         {
             _health = GetComponent<Health>();
+            _motion = GetComponent<KnightMotion>();
             for (int i = 0; i < _poolSize; i++)
             {
                 CrescentWave wave = Instantiate(_wavePrefab);
@@ -64,11 +65,11 @@ namespace BossRaid.Boss
             Vector3 origin = GroundPosition;
             Vector3 direction = transform.forward;
 
-            _sword.Windup(_telegraphTime);
+            _motion.Windup(KnightAction.Wave, 0, _telegraphTime);
             _telegraph.ShowStrip(origin, direction, _wavePrefab.Width, _wavePrefab.MeasureLength(origin, direction));
             yield return _telegraph.Fill(_telegraphTime);
 
-            _sword.Strike();
+            _motion.Strike();
             _telegraph.Hide();
             // 풀이 비면 쏘지 않는다. 동시에 날아가는 검기가 풀 크기를 넘지 않게 _poolSize를 정한다.
             if (_pool.Count > 0) _pool.Pop().Launch(origin, direction, ReturnToPool);
@@ -85,7 +86,7 @@ namespace BossRaid.Boss
         protected override void Cleanup()
         {
             _telegraph.Hide();
-            _sword.Rest();
+            _motion.Rest();
             ClearProjectiles();
         }
 

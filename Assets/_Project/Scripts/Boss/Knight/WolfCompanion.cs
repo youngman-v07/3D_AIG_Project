@@ -16,8 +16,6 @@ namespace BossRaid.Boss
         [SerializeField] private GameManager _gameManager;
         [SerializeField] private Health _bossHealth;
         [SerializeField] private TelegraphGate _gate;
-        // 기절을 자세로 보여 주기 위해 기울이는 몸. 루트는 에이전트가 쓰므로 자식을 돌린다.
-        [SerializeField] private Transform _body;
         [SerializeField] private float _detectionRange = 25f;
         [SerializeField] private float _orbitMinRadius = 8f;
         [SerializeField] private float _orbitMaxRadius = 12f;
@@ -29,15 +27,14 @@ namespace BossRaid.Boss
         [SerializeField] private float _attackInterval = 6f;
         [SerializeField, Min(1)] private int _staggerThreshold = 160;
         [SerializeField] private float _staggerTime = 6f;
-        [SerializeField] private Vector3 _staggeredAngles = new Vector3(0f, 0f, 80f);
 
         private NavMeshAgent _agent;
+        private WolfMotion _motion;
         private WolfAttack[] _attacks;
         private WolfAttack _currentAttack;
         private Coroutine _attackRoutine;
         private Coroutine _staggerRoutine;
         private Action _onReservedStaggered;
-        private Quaternion _bodyRestRotation;
         private bool _engaged;
         private bool _reserved;
         private bool _standingDown;
@@ -60,7 +57,7 @@ namespace BossRaid.Boss
         {
             _agent = GetComponent<NavMeshAgent>();
             _attacks = GetComponents<WolfAttack>();
-            _bodyRestRotation = _body.localRotation;
+            _motion = GetComponent<WolfMotion>();
             _orbitRadius = _orbitMaxRadius;
         }
 
@@ -208,7 +205,8 @@ namespace BossRaid.Boss
             _onReservedStaggered = null;
             reservedBy?.Invoke();
 
-            _body.localRotation = _bodyRestRotation * Quaternion.Euler(_staggeredAngles);
+            // 협공 쪽이 돌진을 치우면서 동작을 되돌리므로, 알린 뒤에 쓰러진다.
+            _motion.Loop(WolfAction.Stagger);
             OnStaggerChanged?.Invoke(true);
             _staggerRoutine = StartCoroutine(RecoverAfter(_staggerTime));
         }
@@ -227,7 +225,7 @@ namespace BossRaid.Boss
 
             IsStaggered = false;
             _accumulated = 0;
-            _body.localRotation = _bodyRestRotation;
+            _motion.Rest();
             _nextAttackTime = Time.time + _attackInterval;
             OnStaggerGaugeChanged?.Invoke(0f);
             OnStaggerChanged?.Invoke(false);

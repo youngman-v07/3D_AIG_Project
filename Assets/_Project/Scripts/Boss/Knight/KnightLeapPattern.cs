@@ -22,15 +22,16 @@ namespace BossRaid.Boss
         [SerializeField, Min(0f)] private float _landShort = 1.8f;
         [SerializeField] private float _navSearchRadius = 4f;
         [SerializeField] private GroundTelegraph _telegraph;
-        [SerializeField] private PlaceholderSword _sword;
 
         private readonly HashSet<IDamageable> _alreadyHit = new HashSet<IDamageable>();
         private NavMeshAgent _agent;
+        private KnightMotion _motion;
         private float _restOffset;
 
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
+            _motion = GetComponent<KnightMotion>();
             _restOffset = _agent.baseOffset;
         }
 
@@ -47,11 +48,11 @@ namespace BossRaid.Boss
             Vector3 landing = AgentMotion.OnNavMesh(GroundPosition + toSpot.normalized * travel, _navSearchRadius, spot);
 
             _telegraph.ShowCircle(spot, _radius);
-            _sword.Windup(_telegraphTime);
+            _motion.Windup(KnightAction.Leap, 0, _telegraphTime);
             yield return AgentMotion.Leap(_agent, landing, _telegraphTime, _jumpHeight, _restOffset, _telegraph.SetFill, _takeOffAt);
 
             // 빈틈 동안 검이 바닥에 박혀 있어야 지금이 때릴 때라는 것이 보인다.
-            _sword.Strike(RecoverTime);
+            _motion.Strike();
             _alreadyHit.Clear();
             HitArea.Circle(spot + Vector3.up * HitHeight, _radius, TargetMask, _damage, _alreadyHit);
             _telegraph.Hide();
@@ -61,7 +62,7 @@ namespace BossRaid.Boss
         protected override void Cleanup()
         {
             _telegraph.Hide();
-            _sword.Rest();
+            _motion.Rest();
             // 도약 중에 끊기면 몸이 공중에 남는다.
             _agent.baseOffset = _restOffset;
         }

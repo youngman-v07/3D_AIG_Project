@@ -43,6 +43,12 @@ namespace BossRaid.Boss
         [SerializeField] private float _wolfFormRadius = 2f;
         [SerializeField] private float _wolfFormSpeed = 6f;
         [SerializeField] private float _wolfFormInterval = 2f;
+        // 2페이즈는 공격이 쉴 새 없이 이어지므로, 몇 번 몰아친 뒤 서서 딜타임을 주고 한동안 공격 없이 쫓아다닌다.
+        [SerializeField, Min(1)] private int _wolfBurstMin = 2;
+        [SerializeField, Min(1)] private int _wolfBurstMax = 3;
+        [SerializeField, Min(0f)] private float _wolfRestStandTime = 3f;
+        [SerializeField, Min(0f)] private float _wolfRestRoamTime = 5f;
+        [SerializeField, Min(0f)] private float _wolfRoamRadius = 9f;
         // 카메라와 조작이 돌아오자마자 맞지 않도록 첫 공격 전에 두는 틈.
         [SerializeField] private float _resumeDelay = 0.8f;
 
@@ -50,20 +56,26 @@ namespace BossRaid.Boss
         [SerializeField] private Transform _knightBody;
         [SerializeField] private GameObject _knightSword;
         [SerializeField] private Transform _wolfFormBody;
+        // 꽂힌 검이 옮겨 갈 입 안의 자세. 검 모델은 뼈를 따라 움직여 위치를 알 수 없어 따로 둔다.
         [SerializeField] private Transform _mouthSword;
+        [SerializeField] private GameObject _mouthSwordModel;
 
         [Header("컷신 소품")]
         [SerializeField] private Transform _stuckSword;
+        // 기사가 바라보는 방향을 기준으로 한 꽂힌 검의 자세. 쓰러짐 클립 끝의 검과 겹치게 맞춘다.
+        [SerializeField] private Vector3 _stuckSwordAngles = new Vector3(0f, 0f, 270f);
         [SerializeField] private Transform _orb;
         [SerializeField] private GroundTelegraph _howlRing;
 
         [Header("컷신 값")]
         [SerializeField] private Vector3 _arenaCenter = Vector3.zero;
-        [SerializeField] private float _fallTime = 1.5f;
+        [SerializeField] private float _fallTime = 3f;
         [SerializeField] private float _orbTime = 2f;
         [SerializeField] private float _emergeTime = 1.5f;
         [SerializeField] private float _howlTime = 2f;
         [SerializeField] private float _swordTime = 1.5f;
+        // 검 줍기 클립에서 입이 검을 무는 시점의 비율. 이때까지 꽂힌 검이 입으로 온다.
+        [SerializeField, Range(0.05f, 1f)] private float _biteAt = 0.52f;
         // 검이 중앙 근처에 꽂히도록, 기사는 중앙에서 이만큼 떨어진 곳으로 옮겨 쓰러진다.
         [SerializeField] private float _fallSpotDistance = 3f;
         [SerializeField] private float _swordAheadDistance = 1.5f;
@@ -73,7 +85,6 @@ namespace BossRaid.Boss
         // 바닥 높이에 중심을 두면 아래 절반이 묻혀 반구로 보인다.
         [SerializeField] private float _orbHeight;
         [SerializeField, Range(0f, 1f)] private float _absorbedScale = 0.15f;
-        [SerializeField] private Vector3 _howlAngles = new Vector3(-25f, 0f, 0f);
         [SerializeField] private float _howlRingRadius = 40f;
         [SerializeField] private float _howlRingWidth = 2f;
         // 하울링이 보인 뒤에 밀려나야 원인이 읽힌다.
@@ -97,7 +108,9 @@ namespace BossRaid.Boss
         private bool _pushDone;
         private Vector3 _pushDirection;
         private Vector3 _knightBodyRestPosition, _wolfBodyRestScale;
-        private Quaternion _knightBodyRestRotation, _wolfBodyRestRotation;
+        private Quaternion _knightBodyRestRotation;
+        private KnightMotion _motion;
+        private WolfMotion _wolfMotion;
 
         public event Action<bool> OnCutsceneStarted;
         public event Action<CutsceneStep, float> OnStepStarted;
@@ -113,14 +126,15 @@ namespace BossRaid.Boss
             _playerController = _playerHealth.GetComponent<PlayerController>();
             _playerCombat = _playerHealth.GetComponent<PlayerCombat>();
             _playerBody = _playerHealth.GetComponent<CharacterController>();
+            _motion = GetComponent<KnightMotion>();
+            _wolfMotion = GetComponent<WolfMotion>();
 
             _knightBodyRestPosition = _knightBody.localPosition;
             _knightBodyRestRotation = _knightBody.localRotation;
             _wolfBodyRestScale = _wolfFormBody.localScale;
-            _wolfBodyRestRotation = _wolfFormBody.localRotation;
 
             _wolfFormBody.gameObject.SetActive(false);
-            _mouthSword.gameObject.SetActive(false);
+            _mouthSwordModel.SetActive(false);
             _stuckSword.gameObject.SetActive(false);
             _orb.gameObject.SetActive(false);
         }
@@ -195,6 +209,7 @@ namespace BossRaid.Boss
             _seen = true;
             _controller.SetPatterns(_phaseTwoPatterns, _phaseTwoOpener);
             _controller.SetPatternInterval(_wolfFormInterval);
+            _controller.SetRestCycle(_wolfBurstMin, _wolfBurstMax, _wolfRestStandTime, _wolfRestRoamTime, _wolfRoamRadius);
             OnPhaseTwoStarted?.Invoke();
 
             yield return new WaitForSeconds(_resumeDelay);
@@ -224,6 +239,7 @@ namespace BossRaid.Boss
             Vector3 spot = AgentMotion.OnNavMesh(_arenaCenter + fromCenter * _fallSpotDistance, _fallSpotDistance, start);
             Vector3 swordSpot = spot - fromCenter * _swordAheadDistance;
             transform.rotation = Quaternion.LookRotation(-fromCenter);
+            _motion.Windup(KnightAction.Fall, 0, _fallTime);
 
             return Step(CutsceneStep.KnightFalls, _fallTime, t =>
             {
@@ -234,7 +250,8 @@ namespace BossRaid.Boss
                 if (t >= SwordPlantAt && !_stuckSword.gameObject.activeSelf)
                 {
                     _knightSword.SetActive(false);
-                    _stuckSword.position = new Vector3(swordSpot.x, _stuckSword.position.y, swordSpot.z);
+                    _stuckSword.SetPositionAndRotation(new Vector3(swordSpot.x, _stuckSword.position.y, swordSpot.z),
+                        transform.rotation * Quaternion.Euler(_stuckSwordAngles));
                     _stuckSword.gameObject.SetActive(true);
                 }
             });
@@ -304,12 +321,11 @@ namespace BossRaid.Boss
                     _wolfFormBody.localScale = _wolfBodyRestScale;
                     _pushDone = false;
                     _pushDirection = Flat(_playerBody.transform.position - _arenaCenter, transform.forward);
+                    _wolfMotion.Follow(WolfAction.Howl);
                 }
 
                 float delta = t - previous;
                 previous = t;
-                _wolfFormBody.localRotation = _wolfBodyRestRotation * Quaternion.Euler(_howlAngles * Mathf.Sin(t * Mathf.PI));
-
                 if (t < _pushStartsAt) return;
 
                 float ring = Mathf.InverseLerp(_pushStartsAt, _pushStartsAt + RingPortion, t);
@@ -325,6 +341,7 @@ namespace BossRaid.Boss
             bool started = false;
             Vector3 from = Vector3.zero;
             Quaternion fromRotation = Quaternion.identity;
+            Vector3 fromScale = Vector3.one;
 
             return Step(CutsceneStep.TakeSword, _swordTime, t =>
             {
@@ -332,12 +349,14 @@ namespace BossRaid.Boss
                 {
                     started = true;
                     _howlRing.Hide();
-                    _wolfFormBody.localRotation = _wolfBodyRestRotation;
+                    _wolfMotion.Follow(WolfAction.TakeSword);
                     from = _stuckSword.position;
                     fromRotation = _stuckSword.rotation;
+                    fromScale = _stuckSword.localScale;
                 }
 
-                float move = Mathf.SmoothStep(0f, 1f, t);
+                float move = Mathf.SmoothStep(0f, 1f, t / _biteAt);
+                _stuckSword.localScale = Vector3.Lerp(fromScale, _mouthSword.lossyScale, move);
                 _stuckSword.SetPositionAndRotation(
                     Vector3.Lerp(from, _mouthSword.position, move),
                     Quaternion.Slerp(fromRotation, _mouthSword.rotation, move));
@@ -391,8 +410,8 @@ namespace BossRaid.Boss
             MoveToCenter();
             _wolfFormBody.gameObject.SetActive(true);
             _wolfFormBody.localScale = _wolfBodyRestScale;
-            _wolfFormBody.localRotation = _wolfBodyRestRotation;
-            _mouthSword.gameObject.SetActive(true);
+            _wolfMotion.Rest();
+            _mouthSwordModel.SetActive(true);
             _agent.radius = _wolfFormRadius;
             _agent.speed = _wolfFormSpeed;
         }

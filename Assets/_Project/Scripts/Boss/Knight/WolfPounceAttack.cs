@@ -20,6 +20,8 @@ namespace BossRaid.Boss
         [SerializeField, Min(0f)] private float _landShort = 1.2f;
         [SerializeField] private float _navSearchRadius = 3f;
         [SerializeField] private float _prepareTimeout = 1.5f;
+        // 착지 자세에서 몸을 추스르는 동작이 끝날 때까지 서 있는다.
+        [SerializeField, Min(0f)] private float _landTime = 0.5f;
 
         private readonly HashSet<IDamageable> _alreadyHit = new HashSet<IDamageable>();
         private float _restOffset;
@@ -45,12 +47,16 @@ namespace BossRaid.Boss
             float travel = Mathf.Max(0f, toSpot.magnitude - _landShort);
             Vector3 landing = AgentMotion.OnNavMesh(Agent.nextPosition + toSpot.normalized * travel, _navSearchRadius, spot);
 
+            Motion.Windup(WolfAction.Leap, 0, _telegraphTime);
             Telegraph.ShowCircle(spot, _radius);
             yield return AgentMotion.Leap(Agent, landing, _telegraphTime, _jumpHeight, _restOffset, Telegraph.SetFill, _takeOffAt);
 
+            Motion.Strike();
             _alreadyHit.Clear();
             HitArea.Circle(spot + Vector3.up * HitHeight, _radius, TargetMask, _damage, _alreadyHit);
             Telegraph.Hide();
+            Wolf.StopMoving();
+            yield return new WaitForSeconds(_landTime);
         }
 
         public override void Cancel()

@@ -13,6 +13,8 @@ namespace BossRaid.Boss
         private const float HitHeight = 1f;
 
         [SerializeField] private float _radius = 3.5f;
+        // 몸이 바닥으로 꺼지는 동작을 보여 준 뒤에 숨긴다. 가라앉기 클립 길이에 맞춘다.
+        [SerializeField, Min(0f)] private float _sinkTime = 0.35f;
         [SerializeField] private float _followTime = 1.2f;
         [SerializeField] private float _fillTime = 0.6f;
         [SerializeField] private int _damage = 28;
@@ -24,16 +26,20 @@ namespace BossRaid.Boss
 
         private readonly HashSet<IDamageable> _alreadyHit = new HashSet<IDamageable>();
         private NavMeshAgent _agent;
+        private WolfMotion _motion;
 
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
+            _motion = GetComponent<WolfMotion>();
         }
 
         public override IEnumerator Execute(Transform target)
         {
             yield return Gate.Acquire(this);
 
+            _motion.Loop(WolfAction.Sink);
+            yield return new WaitForSeconds(_sinkTime);
             SetBodyVisible(false);
             Vector3 spot = AgentMotion.OnNavMesh(target.position, _navSearchRadius, GroundPosition);
             _telegraph.ShowCircle(spot, _radius);
@@ -51,6 +57,7 @@ namespace BossRaid.Boss
 
             _agent.Warp(spot);
             SetBodyVisible(true);
+            _motion.Follow(WolfAction.Emerge);
             _alreadyHit.Clear();
             HitArea.Circle(spot + Vector3.up * HitHeight, _radius, TargetMask, _damage, _alreadyHit);
             _telegraph.Hide();
@@ -62,6 +69,7 @@ namespace BossRaid.Boss
             _telegraph.Hide();
             // 가라앉은 채 끊기면 몸이 사라진 상태로 남는다.
             SetBodyVisible(true);
+            _motion.Rest();
         }
 
         private void SetBodyVisible(bool visible)

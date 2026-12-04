@@ -37,23 +37,29 @@ namespace BossRaid.Boss
         };
         [SerializeField, Range(1f, 360f)] private float _angle = 120f;
         [SerializeField] private GroundTelegraph _telegraph;
-        [SerializeField] private PlaceholderSword _sword;
 
         private readonly HashSet<IDamageable> _alreadyHit = new HashSet<IDamageable>();
+        private KnightMotion _motion;
+
+        private void Awake()
+        {
+            _motion = GetComponent<KnightMotion>();
+        }
 
         public override IEnumerator Execute(Transform target)
         {
             yield return Gate.Acquire(this);
 
-            foreach (Slash slash in _slashes)
+            for (int i = 0; i < _slashes.Length; i++)
             {
+                Slash slash = _slashes[i];
                 // 타격마다 방향을 다시 잡되, 예고 중에는 고정해야 보고 피할 수 있다.
                 FaceFlat(target.position);
-                _sword.Windup(slash.TelegraphTime);
+                _motion.Windup(KnightAction.Combo, i, slash.TelegraphTime);
                 _telegraph.ShowSector(GroundPosition, transform.eulerAngles.y, slash.Radius, _angle);
                 yield return _telegraph.Fill(slash.TelegraphTime);
 
-                _sword.Strike();
+                _motion.Strike();
                 _alreadyHit.Clear();
                 HitArea.Sector(transform.position, transform.forward, slash.Radius, _angle, TargetMask, slash.Damage, _alreadyHit);
                 _telegraph.Hide();
@@ -65,7 +71,7 @@ namespace BossRaid.Boss
         protected override void Cleanup()
         {
             _telegraph.Hide();
-            _sword.Rest();
+            _motion.Rest();
         }
     }
 }

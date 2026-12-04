@@ -48,6 +48,7 @@ namespace BossRaid.Boss
         private Transform[] _swords;
         private Vector3[] _spots;
         private NavMeshAgent _agent;
+        private WolfMotion _motion;
         private float _restOffset;
         private float _readyTime;
 
@@ -56,6 +57,7 @@ namespace BossRaid.Boss
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
+            _motion = GetComponent<WolfMotion>();
             _restOffset = _agent.baseOffset;
             // 검과 원은 한 번 만들어 두고 다시 쓴다(풀링).
             _telegraphs = new GroundTelegraph[_swordCount];
@@ -75,10 +77,14 @@ namespace BossRaid.Boss
             _readyTime = Time.time + _cooldown;
 
             Vector3 center = AgentMotion.OnNavMesh(_arenaCenter, _navSearchRadius, GroundPosition);
+            _motion.Windup(WolfAction.Leap, 0, _leapTime);
             yield return AgentMotion.Leap(_agent, center, _leapTime, _leapHeight, _restOffset);
             FaceFlat(target.position);
 
+            // 검이 바닥에 닿는 순간에 포효 자세가 오게 한다.
+            _motion.Windup(WolfAction.Howl, 0, _swordTelegraphTime);
             yield return DropSwords(target);
+            _motion.Strike();
             yield return new WaitForSeconds(_ringDelay);
             HideSwords();
             yield return SpreadRing(center);
@@ -93,6 +99,7 @@ namespace BossRaid.Boss
             HideSwords();
             _ring.Hide();
             _agent.baseOffset = _restOffset;
+            _motion.Rest();
         }
 
         private IEnumerator DropSwords(Transform target)

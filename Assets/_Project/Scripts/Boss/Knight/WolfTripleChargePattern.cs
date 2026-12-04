@@ -23,10 +23,12 @@ namespace BossRaid.Boss
 
         private readonly HashSet<IDamageable> _alreadyHit = new HashSet<IDamageable>();
         private NavMeshAgent _agent;
+        private WolfMotion _motion;
 
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
+            _motion = GetComponent<WolfMotion>();
         }
 
         public override IEnumerator Execute(Transform target)
@@ -34,26 +36,32 @@ namespace BossRaid.Boss
             yield return Gate.Acquire(this);
 
             Vector3 direction = transform.forward;
-            foreach (float telegraphTime in _telegraphTimes)
+            for (int i = 0; i < _telegraphTimes.Length; i++)
             {
+                float telegraphTime = _telegraphTimes[i];
                 // 돌진마다 방향을 새로 잡되, 예고 중에는 고정한다.
                 FaceFlat(target.position);
                 direction = transform.forward;
                 float distance = AgentMotion.DashDistance(_agent, direction, _maxDistance);
 
+                // 첫 돌진은 몸을 낮추며 모으고, 그다음부터는 미끄러지며 방향을 트는 동작이다.
+                _motion.Windup(i == 0 ? WolfAction.ChargeWindup : WolfAction.ChargeTurn, 0, telegraphTime);
                 _telegraph.ShowStrip(GroundPosition, direction, _width, distance);
                 yield return _telegraph.Fill(telegraphTime);
+                _motion.Loop(WolfAction.Gallop);
                 yield return AgentMotion.Dash(_agent, direction, distance, _speed, _width * 0.5f, TargetMask, _damage, _alreadyHit);
                 _telegraph.Hide();
             }
 
             Gate.Release(this);
+            _motion.Follow(WolfAction.Skid);
             yield return Slide(direction);
         }
 
         protected override void Cleanup()
         {
             _telegraph.Hide();
+            _motion.Rest();
         }
 
         // 급정거 대신 미끄러지며 멈춰야 긴 빈틈이 시작된 것이 보인다. 데미지는 없다.

@@ -13,6 +13,8 @@ namespace BossRaid.Boss
         [SerializeField] private float _width = 2f;
         [SerializeField] private float _telegraphTime = 0.9f;
         [SerializeField] private int _damage = 15;
+        // 돌진 뒤 바로 다시 돌기 시작하면 미끄러져 멈추는 동작이 보이지 않아, 그 길이만큼 서 있는다.
+        [SerializeField, Min(0f)] private float _skidTime = 0.7f;
         // 이보다 가까우면 먼저 backOffDistance까지 물러난다.
         [SerializeField] private float _minStartDistance = 8f;
         [SerializeField] private float _backOffDistance = 10f;
@@ -46,10 +48,15 @@ namespace BossRaid.Boss
             transform.rotation = Quaternion.LookRotation(direction);
 
             float distance = AgentMotion.DashDistance(Agent, direction, _maxDistance);
+            Motion.Windup(WolfAction.ChargeWindup, 0, _telegraphTime);
             Telegraph.ShowStrip(Agent.nextPosition, direction, _width, distance);
             yield return Telegraph.Fill(_telegraphTime);
+            Motion.Loop(WolfAction.Gallop);
             yield return AgentMotion.Dash(Agent, direction, distance, _speed, _width * 0.5f, TargetMask, _damage, _alreadyHit);
+            Motion.Follow(WolfAction.Skid);
             Telegraph.Hide();
+            Wolf.StopMoving();
+            yield return new WaitForSeconds(_skidTime);
         }
     }
 }

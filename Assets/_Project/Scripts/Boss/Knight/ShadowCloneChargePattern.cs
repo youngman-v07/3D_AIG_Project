@@ -27,6 +27,7 @@ namespace BossRaid.Boss
         [SerializeField] private Transform[] _clones;
 
         private NavMeshAgent _agent;
+        private WolfMotion _motion;
         private HashSet<IDamageable>[] _alreadyHit;
         private Coroutine[] _charges;
         private int _running;
@@ -34,6 +35,7 @@ namespace BossRaid.Boss
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
+            _motion = GetComponent<WolfMotion>();
             _charges = new Coroutine[_telegraphs.Length];
             _alreadyHit = new HashSet<IDamageable>[_telegraphs.Length];
             for (int i = 0; i < _alreadyHit.Length; i++) _alreadyHit[i] = new HashSet<IDamageable>();
@@ -74,6 +76,7 @@ namespace BossRaid.Boss
             }
             _running = 0;
             HideClones();
+            _motion.Rest();
         }
 
         private IEnumerator Charge(int index, Transform clone, Vector3 aim, Vector3 outward)
@@ -101,12 +104,17 @@ namespace BossRaid.Boss
                 clone.gameObject.SetActive(true);
             }
 
+            // 분신도 본체와 같은 자세를 보여야 동작으로 진짜를 가려낼 수 없다.
+            WolfMotion motion = clone != null ? clone.GetComponent<WolfMotion>() : _motion;
+            motion.Windup(WolfAction.ChargeWindup, 0, _telegraphTime);
+
             GroundTelegraph telegraph = _telegraphs[index];
             telegraph.ShowStrip(start, direction, _width, distance);
             yield return telegraph.Fill(_telegraphTime);
 
             HashSet<IDamageable> alreadyHit = _alreadyHit[index];
             alreadyHit.Clear();
+            motion.Loop(WolfAction.Gallop);
             float travelled = 0f;
             while (travelled < distance)
             {
@@ -120,6 +128,7 @@ namespace BossRaid.Boss
 
             telegraph.Hide();
             if (clone != null) clone.gameObject.SetActive(false);
+            else motion.Follow(WolfAction.Skid);
             _charges[index] = null;
             _running--;
         }
