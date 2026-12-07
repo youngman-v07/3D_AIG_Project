@@ -23,6 +23,8 @@ namespace BossRaid.UI
         [SerializeField] private AnimationCurve _bannerAlpha = new AnimationCurve(
             new Keyframe(0f, 0f), new Keyframe(3.4f, 0f), new Keyframe(4f, 1f), new Keyframe(4.6f, 1f), new Keyframe(5f, 0f));
 
+        public bool IsFinished { get; private set; }
+
         private void Awake()
         {
             SetBlocked(true);
@@ -47,6 +49,7 @@ namespace BossRaid.UI
 
             ApplyFrame(duration);
             SetBlocked(false);
+            IsFinished = true;
             gameObject.SetActive(false);
         }
 

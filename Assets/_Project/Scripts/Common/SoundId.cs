@@ -1,0 +1,40 @@
+namespace BossRaid.Common
+{
+    // 파일명·에셋 연결 키라서 값 순서를 바꾸면 기존 SoundLibrary 참조가 어긋난다. 끝에만 추가할 것
+    public enum SoundId
+    {
+        None,
+        PlayerSwing,
+        PlayerHit,
+        PlayerDodge,
+        PlayerHurt,
+        PlayerFlask,
+        PlayerDeath,
+        BossTelegraph,
+        BossAttackHit,
+        BossHurt,
+        BossPhaseChange,
+        BossDeath,
+        BossSlam,
+        BossRoar,
+        Lightning,
+        WolfHowl,
+        CrowdCheer,
+        CrowdMurmur,
+        CrowdSilence,
+        UiSelect,
+        UiConfirm,
+        StageClear,
+        VoiceBossIntro,
+        VoiceBossPhase,
+        VoiceBossDeath,
+        UiHover,
+        UiCancel,
+        UiPauseOpen,
+        UiPauseClose,
+        UiUnlock,
+        UiResult,
+        UiStepDone,
+        ShieldBlock,
+    }
+}

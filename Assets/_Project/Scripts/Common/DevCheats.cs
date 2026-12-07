@@ -1,4 +1,6 @@
+using BossRaid.UI;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
 namespace BossRaid.Common
@@ -12,6 +14,11 @@ namespace BossRaid.Common
         [SerializeField] private Key _halfHealthKey = Key.Digit1;
         [SerializeField] private Key _killKey = Key.Digit2;
         [SerializeField, Range(0f, 1f)] private float _halfHealthRatio = 0.5f;
+        [SerializeField] private Key _nextPhaseKey = Key.Digit3;
+        [SerializeField] private Key _skipCutsceneKey = Key.Digit4;
+        // 높은 순서대로. 경계 바로 아래 값을 넣어야 "이하" 판정으로 페이즈가 시작된다.
+        [SerializeField] private float[] _phaseBoundaryRatios;
+        [SerializeField] private UnityEvent _onSkipCutscene;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private void Update()
@@ -21,8 +28,29 @@ namespace BossRaid.Common
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || !keyboard[_modifierKey].isPressed) return;
 
-            if (keyboard[_halfHealthKey].wasPressedThisFrame) CutBossHealth();
-            else if (keyboard[_killKey].wasPressedThisFrame) KillBoss();
+            if (keyboard[_halfHealthKey].wasPressedThisFrame) Cheat(CutBossHealth);
+            else if (keyboard[_killKey].wasPressedThisFrame) Cheat(KillBoss);
+            else if (keyboard[_nextPhaseKey].wasPressedThisFrame) Cheat(JumpToNextPhase);
+            else if (keyboard[_skipCutsceneKey].wasPressedThisFrame) Cheat(_onSkipCutscene.Invoke);
+        }
+
+        // 치트를 쓴 판이 기록에 남으면 안 되므로 어떤 키든 한곳에서 표시한다.
+        private void Cheat(System.Action action)
+        {
+            StageRecords.CheatUsed = true;
+            action();
+        }
+
+        private void JumpToNextPhase()
+        {
+            foreach (float ratio in _phaseBoundaryRatios)
+            {
+                int target = Mathf.FloorToInt(_bossHealth.Max * ratio);
+                if (target >= _bossHealth.Current) continue;
+
+                _bossHealth.TakeDamage(_bossHealth.Current - target, _bossHealth.transform.position);
+                return;
+            }
         }
 
         // TakeDamage를 거쳐야 OnDamaged·OnDeath가 발생해 HP 바, 페이즈 전환, GameManager가 실제 전투와 똑같이 반응한다.

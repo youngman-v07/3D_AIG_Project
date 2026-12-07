@@ -238,27 +238,41 @@ def main():
     fbx_path, preview_dir, blend_out = args
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import colosseo_detail as detail
+    import build_emperor_box
     for obj in list(bpy.data.objects):
-        if obj.name in ("Arena_Render", "Arena_Collider", "Cube") or obj.name.startswith("Gate_"):
+        if obj.name in ("Arena_Render", "Arena_Collider", "Cube") or obj.name.startswith(("Gate_", "EmperorBox")):
             bpy.data.objects.remove(obj)
+    detail.SEAT_REMOVED = build_emperor_box.removed_aisles(detail)
     render = build_render(detail)
+    box_points = build_emperor_box.add_emperor_box(render, sys.modules[__name__], detail)
     gates = build_gates(detail)
     collider = build_collider(detail)
+    # Unity가 앉는 자리와 낙하 시작점을 찾을 수 있게 빈 오브젝트로 남긴다.
+    markers = []
+    for name, point in (("EmperorBoxSeat", box_points["seat"]), ("EmperorBoxJump", box_points["jump"])):
+        marker = bpy.data.objects.new(name, None)
+        marker.location = point
+        bpy.context.scene.collection.objects.link(marker)
+        markers.append(marker)
     for obj in (render, collider, *gates):
         turn_around(obj)
+    for marker in markers:
+        marker.location.x, marker.location.y = -marker.location.x, -marker.location.y
     report(render, collider)
     for obj in gates:
         tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
         # 이미 180도 돌린 값이라 되돌려서 fire_unity와 같은 좌표로 찍는다.
         print(f"REPORT gate={obj.name} tris={tris} unity={-obj.location.x:.2f},{obj.location.z:.2f},{-obj.location.y:.2f}")
+    for marker in markers:
+        print(f"REPORT marker={marker.name} unity={-marker.location.x:.2f},{marker.location.z:.2f},{-marker.location.y:.2f}")
     for fire in detail.FIRES:
         # Blender (x, y, z)를 180도 돌린 뒤 FBX로 내보내면 Unity에서 (x, z, y)가 된다.
         print(f"REPORT fire_unity={fire.x:.2f},{fire.z:.2f},{fire.y:.2f}")
     bpy.ops.object.select_all(action="DESELECT")
-    for obj in (render, collider, *gates):
+    for obj in (render, collider, *gates, *markers):
         obj.select_set(True)
     bpy.ops.export_scene.fbx(
-        filepath=fbx_path, use_selection=True, object_types={"MESH"},
+        filepath=fbx_path, use_selection=True, object_types={"MESH", "EMPTY"},
         apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
         bake_space_transform=True, mesh_smooth_type="FACE", use_mesh_modifiers=True,
     )

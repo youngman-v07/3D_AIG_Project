@@ -22,6 +22,7 @@ GameObject:
   - component: {fileID: 7477160581090368528}
   - component: {fileID: 7957229744178575602}
   - component: {fileID: 5711293735586841536}
+  - component: {fileID: 6995765026191811892}
   m_Layer: 8
   m_Name: Player_Knight
   m_TagString: Player
@@ -406,6 +407,23 @@ MonoBehaviour:
     _clipLength: 2.4
     _startNormalized: 0
     _defaultDuration: 2.4
+--- !u!114 &6995765026191811892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2035102963610674292}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06091205a3a9fc54ba979628d66fb47c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Player.PlayerSounds
+  _combat: {fileID: 2582116561345133319}
+  _controller: {fileID: 1182149131416580461}
+  _flask: {fileID: 7477160581090368528}
+  _health: {fileID: 5909376873381900901}
+  _hurtCooldown: 0.15
 --- !u!1001 &5726523895080703811
 PrefabInstance:
   m_ObjectHideFlags: 0

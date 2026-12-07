@@ -20,6 +20,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Scene_Lobby.unity
     guid: 511449a15f8219548807c4ea09bb3edb
+  - enabled: 1
+    path: Assets/_Project/Scenes/Scene_EmperorTest.unity
+    guid: 9ad2ab82b52cbd14a9c25526e08854cd
+  - enabled: 1
+    path: Assets/_Project/Scenes/Scene_Tutorial.unity
+    guid: abbbbbe4044d70347a848ac23552e69e
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

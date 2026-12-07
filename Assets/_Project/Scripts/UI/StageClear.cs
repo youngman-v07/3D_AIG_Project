@@ -9,6 +9,7 @@ namespace BossRaid.UI
     {
         [SerializeField] private GameManager _gameManager;
         [SerializeField] private StageCatalog _catalog;
+        [SerializeField] private BattleTimer _timer;
 
         private void OnEnable()
         {
@@ -25,6 +26,7 @@ namespace BossRaid.UI
             if (!won) return;
 
             int index = _catalog.IndexOf(SceneManager.GetActiveScene().name);
+            if (index >= 0) StageRecords.Add(index, _timer.ElapsedSeconds);
             if (index < 0 || index + 1 >= _catalog.Count) return;
 
             StageProgress.Unlock(index + 1);
