@@ -21,12 +21,14 @@ namespace BossRaid.UI
         private void OnEnable()
         {
             _health.OnDamaged += HandleDamaged;
+            _health.OnHealed += HandleHealed;
             _stamina.OnStaminaChanged += HandleStaminaChanged;
         }
 
         private void OnDisable()
         {
             _health.OnDamaged -= HandleDamaged;
+            _health.OnHealed -= HandleHealed;
             _stamina.OnStaminaChanged -= HandleStaminaChanged;
         }
 
@@ -40,6 +42,17 @@ namespace BossRaid.UI
         }
 
         private void HandleDamaged(int amount, Vector3 hitPoint)
+        {
+            RefreshHealth();
+        }
+
+        // 물약으로 회복해도 바가 바로 차야, 마신 효과가 다음 피격 전까지 숨어 있지 않다.
+        private void HandleHealed(int amount)
+        {
+            RefreshHealth();
+        }
+
+        private void RefreshHealth()
         {
             _healthBar.SetRatio((float)_health.Current / _health.Max);
         }
