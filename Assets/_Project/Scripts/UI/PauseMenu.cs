@@ -12,6 +12,10 @@ namespace BossRaid.UI
         [SerializeField] private GameObject _panel;
         [SerializeField] private GameObject _optionsPanel;
         [SerializeField] private Key _pauseKey = Key.Escape;
+        // 연결하면 결과 화면이 실제로 떠 있을 때만 일시정지를 막는다. 승리 후 문까지 걷는 동안에도 쓸 수 있어야 한다.
+        [SerializeField] private ResultScreen _resultScreen;
+        // 대기실에서만 쓴다.
+        [SerializeField] private StageSelectPanel _selectPanel;
 
         private bool _isPaused;
 
@@ -23,7 +27,7 @@ namespace BossRaid.UI
 
         private void Update()
         {
-            if (_gameManager.IsGameOver) return;
+            if (IsBlocked()) return;
 
             Keyboard keyboard = Keyboard.current;
             if (keyboard == null || !keyboard[_pauseKey].wasPressedThisFrame) return;
@@ -36,6 +40,14 @@ namespace BossRaid.UI
 
             if (_isPaused) Resume();
             else Pause();
+        }
+
+        // 대기실에는 GameManager가 없다.
+        private bool IsBlocked()
+        {
+            if (_selectPanel != null && _selectPanel.BlocksPause) return true;
+            if (_resultScreen != null) return _resultScreen.IsShowing;
+            return _gameManager != null && _gameManager.IsGameOver;
         }
 
         public void Pause()

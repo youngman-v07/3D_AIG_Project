@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_ArenaSlabDark
+  m_Shader: {fileID: 4800000, guid: 8568a5a766a517945a8f5f86ecc2f7ca, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AlbedoMap:
+        m_Texture: {fileID: 2800000, guid: 49e76e3eff01d5f498ab874e993d56fe, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: 80d1d0372765be54bb291da847768bdd, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BlendSharpness: 4
+    - _MacroScale: 25
+    - _MacroStrength: 0.3
+    - _NormalStrength: 1
+    - _ObjectSpace: 0
+    - _Smoothness: 0.15
+    - _TextureStrength: 0.8
+    - _TileSize: 6
+    m_Colors:
+    - _BaseColor: {r: 0.73176336, g: 0.6973498, b: 0.6499465, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

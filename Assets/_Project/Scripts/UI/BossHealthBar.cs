@@ -23,6 +23,11 @@ namespace BossRaid.UI
         [SerializeField] private float _framePulseRate = 1.5f;
         [SerializeField] private Color _minionAliveColor = new Color(0.35f, 0.95f, 1f);
         [SerializeField] private Color _minionDeadColor = new Color(0.15f, 0.15f, 0.15f, 0.8f);
+        // 페이즈에 따라 다른 몸으로 바뀌는 보스만 연결한다. 비어 있으면 이름과 색이 그대로다.
+        [SerializeField] private KnightPhase _knightPhase;
+        [SerializeField] private Text _nameLabel;
+        [SerializeField] private string _phaseTwoName = "검은 늑대";
+        [SerializeField] private Color _phaseTwoFillColor = new Color(0.55f, 0.03f, 0.1f);
 
         private Color _normalFrameColor;
         private bool _shielded;
@@ -36,6 +41,7 @@ namespace BossRaid.UI
         private void OnEnable()
         {
             _bossHealth.OnDamaged += HandleDamaged;
+            if (_knightPhase != null) _knightPhase.OnPhaseTwoStarted += HandlePhaseTwoStarted;
             if (_bossPhase == null) return;
             _bossPhase.OnShieldStarted += HandleShieldStarted;
             _bossPhase.OnShieldEnded += HandleShieldEnded;
@@ -45,6 +51,7 @@ namespace BossRaid.UI
         private void OnDisable()
         {
             _bossHealth.OnDamaged -= HandleDamaged;
+            if (_knightPhase != null) _knightPhase.OnPhaseTwoStarted -= HandlePhaseTwoStarted;
             if (_bossPhase == null) return;
             _bossPhase.OnShieldStarted -= HandleShieldStarted;
             _bossPhase.OnShieldEnded -= HandleShieldEnded;
@@ -70,6 +77,13 @@ namespace BossRaid.UI
         private void HandleDamaged(int amount, Vector3 hitPoint)
         {
             Refresh();
+        }
+
+        private void HandlePhaseTwoStarted()
+        {
+            _normalFillColor = _phaseTwoFillColor;
+            _bar.SetBaseColor(_normalFillColor);
+            if (_nameLabel != null) _nameLabel.text = _phaseTwoName;
         }
 
         private void HandleShieldStarted()
