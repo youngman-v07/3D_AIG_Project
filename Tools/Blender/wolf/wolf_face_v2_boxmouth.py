@@ -1,0 +1,338 @@
+# 3단계: 섞은 안(M)의 몸은 그대로 두고 머리만 각진 메시로 새로 만든 얼굴 3안.
+# 머리 좌표 (x, f, u): 원점은 두 눈 사이, f는 앞, u는 위.
+# 치수는 refs/의 조각 시트(정면)와 늑대 옆모습 사진에서 쟀다.
+import bpy, bmesh, math, random, json
+from mathutils import Vector, Matrix
+from mathutils.bvhtree import BVHTree
+from bpy_extras.object_utils import world_to_camera_view
+
+OUT = r"D:/BossRaid_Arena/.superpowers/wolf3d/"
+
+src = open(OUT + "wolf_stance.py", encoding="utf-8").read().split("CANDIDATES = {")[0]
+def swap(text, start, end, new):
+    i, j = text.index(start), text.index(end)
+    return text[:i] + new + text[j:]
+src = src.replace('SCENE = "WolfStance"', 'SCENE = "WolfFace"')
+src = swap(src, "    # 머리: 두개골", "    # 앞다리", "")
+src = swap(src, "    # 코, 눈", "def box(", "    grip = head(tag, offset, H, p['face'])\n    sword(tag, grip, p['blade'], offset)\n    return tris\n\n")
+exec(src)
+
+FURD = material("W_FurDark", (0.17, 0.17, 0.20))
+FURL = material("W_FurLight", (0.76, 0.76, 0.78))
+BLACK = material("W_Black", (0.012, 0.010, 0.012))
+NOSE = material("W_Nose", (0.045, 0.045, 0.052))
+TOOTH = material("W_Tooth", (0.85, 0.80, 0.66))
+GUM = material("W_Gum", (0.20, 0.035, 0.04))
+IRIS = material("W_Iris", (1.0, 0.62, 0.04))
+SCAR = material("W_Scar", (0.55, 0.30, 0.28))
+MATS = [FUR, FURD, FURL, BLACK, NOSE, TOOTH, GUM, IRIS, SCAR]
+FI, DI, LI, KI, NI, TI, GI, EI, SI = range(9)
+
+# (f, [정수리, 콧등 모서리, 눈두덩 바깥, 광대, 입술, 바닥]) 각 점은 (x, u)
+UPPER = [
+    (-0.55, [(0, .27), (.24, .25), (.44, .07), (.46, -.22), (.28, -.40), (0, -.42)]),
+    (-0.30, [(0, .31), (.24, .29), (.45, .08), (.50, -.22), (.30, -.40), (0, -.40)]),
+    (-0.06, [(0, .18), (.13, .17), (.31, .07), (.43, -.18), (.25, -.36), (0, -.34)]),
+    (0.12,  [(0, .025), (.085, .015), (.165, -.085), (.27, -.27), (.20, -.37), (0, -.35)]),
+    (0.34,  [(0, -.075), (.085, -.09), (.15, -.18), (.20, -.30), (.155, -.385), (0, -.36)]),
+    (0.54,  [(0, -.175), (.085, -.19), (.125, -.255), (.145, -.34), (.11, -.395), (0, -.37)]),
+    (0.62,  [(0, -.215), (.065, -.23), (.090, -.285), (.095, -.345), (.07, -.385), (0, -.37)]),
+]
+UPPER_COLOR = [  # 구간(뒤→앞)마다 위에서 아래로 5면
+    [FI, FI, FI, FI, KI],
+    [DI, LI, FI, LI, KI],
+    [DI, LI, FI, LI, KI],
+    [DI, FI, LI, LI, KI],
+    [DI, FI, LI, LI, KI],
+    [DI, FI, LI, LI, KI],
+]
+JAW = [  # [혀, 아랫입술, 턱 옆, 턱 아래, 턱 끝선]
+    (-0.34, [(0, -.41), (.26, -.39), (.34, -.52), (.22, -.67), (0, -.72)]),
+    (0.00,  [(0, -.485), (.175, -.45), (.215, -.56), (.13, -.69), (0, -.715)]),
+    (0.30,  [(0, -.540), (.13, -.510), (.140, -.580), (.090, -.645), (0, -.662)]),
+    (0.52,  [(0, -.535), (.08, -.510), (.080, -.560), (.042, -.600), (0, -.612)]),
+]
+JAW_COLOR = [[GI, KI, LI, LI]] * 3
+NOSE_RINGS = [
+    (0.585, [(0, -.200), (.085, -.222), (.100, -.305), (.065, -.375), (0, -.385)]),
+    (0.665, [(0, -.202), (.082, -.222), (.092, -.298), (.048, -.352), (0, -.360)]),
+    (0.715, [(0, -.238), (.048, -.248), (.054, -.292), (.026, -.328), (0, -.335)]),
+]
+
+def face_(bm, pts, mi):
+    f = bm.faces.new([bm.verts.new(p) for p in pts]); f.material_index = mi
+    return f
+
+def loft(bm, rings, colors):
+    full = []
+    for f, half in rings:
+        right = [Vector((x, f, u)) for x, u in half]
+        left = [Vector((-v.x, v.y, v.z)) for v in right[-2:0:-1]]
+        full.append(right + left)
+    verts = [[bm.verts.new(p) for p in ring] for ring in full]
+    n, half = len(verts[0]), len(rings[0][1]) - 1
+    for s in range(len(verts) - 1):
+        for j in range(n):
+            k = (j + 1) % n
+            seg = j if j < half else n - 1 - j
+            quad = (verts[s][j], verts[s][k], verts[s + 1][k], verts[s + 1][j])
+            for tri in ((0, 1, 2), (0, 2, 3)):
+                f = bm.faces.new([quad[t] for t in tri]); f.material_index = colors[s][seg]
+    for end, mi in ((verts[0], colors[0][0]), (verts[-1], colors[-1][2])):
+        f = bm.faces.new(end); f.material_index = mi
+
+def tuft(bm, base, tip, width, thick, mi):
+    base, tip = Vector(base), Vector(tip)
+    d = (tip - base).normalized()
+    side = d.cross(Vector((1, 0, 0)))
+    if side.length < 0.1: side = d.cross(Vector((0, 0, 1)))
+    side.normalize(); out = d.cross(side).normalized()
+    ring = [base + side * width * 0.5, base + out * thick, base - side * width * 0.5, base - out * thick]
+    for i in range(4):
+        face_(bm, (ring[i], ring[(i + 1) % 4], tip), mi)
+
+def cone(bm, base, tip, radius, mi, sides=4):
+    base, tip = Vector(base), Vector(tip)
+    d = (tip - base).normalized()
+    a = d.cross(Vector((0, 1, 0)))
+    if a.length < 0.1: a = d.cross(Vector((1, 0, 0)))
+    a.normalize(); b = d.cross(a)
+    ring = [base + (a * math.cos(t) + b * math.sin(t)) * radius for t in (i * math.tau / sides for i in range(sides))]
+    for i in range(sides):
+        face_(bm, (ring[i], ring[(i + 1) % sides], tip), mi)
+    face_(bm, ring[::-1], mi)
+
+def blob(bm, p, r, scale, mi, sub=1):
+    res = bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=r, matrix=Matrix.Translation(p) @ Matrix.Diagonal((*scale, 1)))
+    for v in res["verts"]:
+        for f in v.link_faces: f.material_index = mi
+
+def head(tag, offset, H, v):
+    rng = random.Random(11)
+    bm = bmesh.new()
+    wide, mz, lift = v["wide"], v["muzzle"], v["lip"]
+    def shape(rings, snarl):
+        out = []
+        for f, half in rings:
+            ff = f * mz if f > 0 else f
+            w = wide if f < 0.2 else 1.0 + (wide - 1.0) * 0.5
+            pts = []
+            for j, (x, u) in enumerate(half):
+                if snarl and j >= 4 and f > 0.2: u += lift      # 윗입술을 말아 올린다
+                pts.append((x * w, u))
+            out.append((ff, pts))
+        return out
+    upper = shape(UPPER, True)
+    loft(bm, upper, UPPER_COLOR)
+    bm.normal_update()
+    tree = BVHTree.FromBMesh(bm)
+    jaw = [(f, [(x, u - v["gape"] * max(0.0, (f + 0.34) / 0.86)) for x, u in half]) for f, half in shape(JAW, False)]
+    loft(bm, jaw, JAW_COLOR)
+    loft(bm, shape(NOSE_RINGS, True), [[NI] * 4] * 2)
+    # 입 안쪽 어둠
+    for s in (-1, 1):
+        face_(bm, [(s * .27 * wide, -.34, -.38), (s * .21, -.02, -.34), (s * .16, -.02, -.55 - v["gape"] * .4), (s * .30 * wide, -.34, -.46)], KI)
+    face_(bm, [(-.26, -.30, -.37), (.26, -.30, -.37), (.28, -.30, -.50), (-.28, -.30, -.50)], KI)
+
+    for s in (-1, 1):
+        M = lambda x, f, u: Vector((s * x, f, u))
+        blob(bm, M(.052, .712 * mz, -.285 + lift * .6), .022, (1.0, .7, .85), KI)
+
+        # 눈: 머리 표면에 광선을 쏘아 자리를 잡는다
+        n = Vector((0.50, 0.86, 0.08)).normalized()
+        target = Vector((v["eye_x"], 0.02, 0.0))
+        hit = tree.ray_cast(target + n * 1.0, -n)[0] or target
+        c = hit + n * 0.014
+        r = Vector((0.86, -0.50, 0.0)).normalized()
+        up = Vector((0, 0, 1)) - n * n.z; up.normalize()
+        sl = math.radians(v["slant"])
+        ax, ay = r * math.cos(sl) + up * math.sin(sl), up * math.cos(sl) - r * math.sin(sl)
+        w, h = v["eye_w"], v["eye_h"]
+        almond = [(-.52, -.05), (-.20, .50), (.22, .52), (.56, .12), (.18, -.46), (-.22, -.42)]
+        def eye_poly(pts, grow, lift_n, mi):
+            face_(bm, [M(*(c + n * lift_n + ax * (a * w * grow) + ay * (b * h * grow))) for a, b in pts], mi)
+        eye_poly(almond, 1.42, 0.000, KI)
+        closed = v["scar"] and s == 1
+        eye_poly(almond, 1.0, 0.008, DI if closed else EI)
+        if not closed:
+            eye_poly([(-.07, .02), (.03, .44), (.13, .02), (.03, -.40)], 1.0, 0.013, KI)
+        if closed:
+            path = [(.13, .150, .075), (.165, .115, .085), (.190, .028, .020), (.215, 0.0, -.060), (.240, 0.0, -.150)]
+            pts = []
+            for i, (x, u, lift_n) in enumerate(((.12, .150, .085), (.155, .085, .075), (.195, .005, .030), (.220, -.075, .016), (.235, -.155, .014))):
+                q = tree.ray_cast(Vector((x, 0.0, u)) + n * 1.0, -n)[0] or Vector((x, 0.0, u))
+                pts.append(q + n * lift_n)
+            half = [.004, .016, .019, .014, .003]
+            for i in range(len(pts) - 1):
+                face_(bm, (M(*(pts[i] + r * half[i])), M(*(pts[i + 1] + r * half[i + 1])), M(*(pts[i + 1] - r * half[i + 1])), M(*(pts[i] - r * half[i]))), SI)
+
+        # 눈썹 능선: 안쪽이 낮을수록 사나워진다
+        drop, th = v["brow_drop"], v["brow"]
+        low = [M(.045, .175 * mz, .030 - drop), M(.175 * wide, .115, .078 - drop * .35 + v["eye_h"] * .2), M(.37 * wide, -.055, .105)]
+        top = [M(.055, .085, .060 - drop * .6 + th * .5), M(.19 * wide, .030, .112 + th), M(.37 * wide, -.110, .128 + th * .5)]
+        back = [M(.04, -.03, .10), M(.19 * wide, -.13, .15), M(.34 * wide, -.22, .12)]
+        for i in range(2):
+            face_(bm, (low[i], low[i + 1], top[i + 1], top[i]), DI if v["brow_dark"] else FI)
+            face_(bm, (top[i], top[i + 1], back[i + 1], back[i]), LI if v["brow_light"] else FI)
+            face_(bm, (low[i + 1], low[i], back[i], back[i + 1]), KI)
+        face_(bm, (low[0], top[0], back[0]), DI); face_(bm, (low[2], back[2], top[2]), FI)
+
+        # 귀: 앞면은 테두리를 두고 안쪽을 파낸다
+        et, ef = v["ear_h"], v["ear_back"]
+        bi, bo, bb = M(.12 * wide, -.22, .27), M(.53 * wide, -.30, .05), M(.34 * wide, -.58, .21)
+        tip = M(.50 * wide + v["ear_out"], -.38 - ef, .27 + et)
+        if v["scar"] and s == -1:
+            tip = tip.lerp((bo + bb) / 2, .16)
+        cen = (bi + bo + tip) / 3
+        inner = [q.lerp(cen, .27) + Vector((0, -.05, 0)) for q in (bi, bo, tip)]
+        outer = [bi, bo, tip]
+        t1, t2 = tip.lerp(bi, .08), tip.lerp(bo, .09)          # 뭉툭한 끝
+        i1, i2 = inner[2].lerp(inner[0], .18), inner[2].lerp(inner[1], .18)
+        for quad in ((bi, bo, inner[1], inner[0]), (bo, t2, i2, inner[1]), (t2, t1, i1, i2), (t1, bi, inner[0], i1)):
+            face_(bm, quad, FI)
+        face_(bm, (inner[0], inner[1], i2, i1), KI)
+        face_(bm, (bo, bb, t2), DI); face_(bm, (bb, bi, t1), DI); face_(bm, (bb, t1, t2), DI); face_(bm, (bi, bb, bo), DI)
+        for k in range(2):
+            q = bi.lerp(bo, .30 + .22 * k)
+            tuft(bm, q + Vector((0, -.015, .015)), q.lerp(tip, .36 - .08 * k) + Vector((0, .02, 0)), .075, .018, FI)
+
+        # 송곳니와 어금니
+        t = v["teeth"]
+        cone(bm, M(.092, .50 * mz, -.375 + lift), M(.100, .515 * mz, -.375 + lift - .135 * t), .032 * t, TI)
+        cone(bm, M(.062, .46 * mz, -.540 - v["gape"]), M(.072, .45 * mz, -.540 - v["gape"] + .100 * t), .026 * t, TI)
+        for k in range(3):
+            cone(bm, M(.030 + .022 * k, (.60 - .018 * k) * mz, -.378 + lift), M(.030 + .022 * k, (.60 - .018 * k) * mz, -.420 + lift), .012, TI)
+        for k, f in enumerate((.42, .33, .06, -.03)):
+            x = .135 + (.52 - f) * .12
+            cone(bm, M(x, f * mz, -.380 + lift * (f > .2)), M(x, f * mz - .01, -.435 + lift * (f > .2)), .022, TI)
+            cone(bm, M(x - .028, (f - .045) * mz, -.520 - v["gape"] * .6), M(x - .028, (f - .045) * mz, -.478 - v["gape"] * .6), .018, TI)
+        # 입술 선
+        lipline = [(.075, .60, -.384), (.145, .50, -.390), (.185, .34, -.372), (.228, .14, -.352), (.255, -.04, -.345)]
+        for i in range(len(lipline) - 1):
+            (x0, f0, u0), (x1, f1, u1) = lipline[i], lipline[i + 1]
+            l0, l1 = lift if f0 > .2 else 0, lift if f1 > .2 else 0
+            face_(bm, (M(x0 + .006, f0 * mz, u0 + l0 + .024), M(x1 + .006, f1 * mz, u1 + l1 + .024),
+                       M(x1 + .004, f1 * mz, u1 + l1 - .016), M(x0 + .004, f0 * mz, u0 + l0 - .016)), KI)
+
+        # 콧등 주름(으르렁)
+        for k in range(v["wrinkle"]):
+            f = .44 - .10 * k
+            top = Vector((.004, f, .025 - (f - .12) * .455 + .020))
+            g = f - .07
+            end = Vector((.160 + .015 * k, g, -.085 - (g - .12) * .43 + .022))
+            tuft(bm, M(*top), M(*end), .048, .028, DI); tuft(bm, M(*end), M(*top), .048, .028, DI)
+        if lift > 0:
+            gum = [(.088, .575, -.392), (.140, .50, -.396), (.180, .34, -.380), (.205, .22, -.368)]
+            for i in range(len(gum) - 1):
+                (x0, f0, u0), (x1, f1, u1) = gum[i], gum[i + 1]
+                face_(bm, (M(x0 + .012, f0 * mz, u0 + lift), M(x1 + .012, f1 * mz, u1 + lift), M(x1 + .004, f1 * mz, u1 - .012), M(x0 + .004, f0 * mz, u0 - .012)), GI)
+
+        # 눈 아래에서 주둥이로 흐르는 어두운 선
+        tuft(bm, M(v["eye_x"] - .07, .13, -.065), M(.115, .36 * mz, -.155), .035, .012, DI)
+
+        # 볼 갈기: 턱 모서리에서 뒤·아래로 겹쳐 흐른다
+        L = v["ruff"]
+        rows = [((.40, -.10, -.10), (.59, -.40, -.26), LI), ((.39, -.11, -.24), (.54, -.37, -.52), LI),
+                ((.31, -.09, -.37), (.40, -.30, -.69), LI), ((.42, -.28, .03), (.62, -.60, -.09), FI),
+                ((.46, -.31, -.16), (.66, -.62, -.43), FI), ((.37, -.31, -.34), (.50, -.60, -.74), FI),
+                ((.38, -.46, .13), (.55, -.84, .02), DI), ((.50, -.50, -.08), (.68, -.86, -.28), DI),
+                ((.46, -.52, -.32), (.60, -.84, -.66), DI), ((.20, -.14, -.62), (.25, -.36, -.90), LI),
+                ((.07, -.26, -.66), (.08, -.46, -1.00), FI), ((.44, -.20, -.14), (.72, -.36, -.34), LI), ((.38, -.19, -.32), (.60, -.33, -.62), FI), ((.22, -.40, -.56), (.30, -.66, -.92), FI)]
+        for a, b, mi in rows:
+            for k in range(2):
+                a2 = Vector((a[0] * wide - .02 * k, a[1] - .09 * k, a[2] + rng.uniform(-.05, .05)))
+                b2 = a2 + (Vector((b[0] * wide, b[1], b[2])) - Vector((a[0] * wide, a[1], a[2]))) * L * rng.uniform(.8, 1.15)
+                b2 += Vector((rng.uniform(-.03, .05), 0, rng.uniform(-.06, .03)))
+                tuft(bm, M(*a2), M(*b2), .23, .075, mi)
+        # 이마와 뒤통수 털: 머리에 붙여 눕힌다
+        for a, b in (((.06, -.30, .27), (.07, -.62, .31)), ((.17, -.44, .24), (.22, -.76, .26)), ((.05, -.52, .23), (.06, -.86, .22))):
+            tuft(bm, M(*a), M(*b), .19, .045, DI)
+        # 눈 위 밝은 점
+        tuft(bm, M(.080, .05, .105), M(.16, -.20, .30), .060, .012, LI)
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    a = math.radians(v["pitch"])
+    pf, pu = -0.5, -0.1
+    k = v["size"]
+    def world(p):
+        df, du = p[1] - pf, p[2] - pu
+        f = pf + df * math.cos(a) + du * math.sin(a)
+        u = pu - df * math.sin(a) + du * math.cos(a)
+        return H(p[0] * k, -2.52 - f * k, 3.23 + u * k)
+    for vert in bm.verts:
+        vert.co = world(vert.co)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new(tag + "_Head"); bm.to_mesh(me); bm.free()
+    for m in MATS: me.materials.append(m)
+    o = bpy.data.objects.new(tag + "_Head", me); o.location = offset
+    sc.collection.objects.link(o)
+    marks[tag] = {"nose": offset + world((0, .71 * mz, -.27)), "eye": offset + world((v["eye_x"], .04, 0)),
+                  "eyeL": offset + world((-v["eye_x"], .04, 0)), "center": offset + world((0, -.02, -.12))}
+    return world((0, 0.17, -0.445 - v["gape"] * 0.5))
+
+F1 = dict(pitch=12, size=1.08, wide=1.0, muzzle=1.0, lip=0.0, gape=0.0, eye_x=.185, eye_w=.172, eye_h=.068, slant=19,
+          brow=.018, brow_drop=.012, brow_dark=True, brow_light=False, ear_h=.41, ear_back=0.0, ear_out=0.0,
+          teeth=0.9, wrinkle=0, ruff=1.0, scar=False)
+F2 = dict(F1, pitch=15, lip=.070, gape=.065, eye_w=.170, eye_h=.055, slant=29, brow=.034, brow_drop=.078, brow_dark=True,
+          ear_h=.37, ear_back=.20, ear_out=.05, teeth=1.4, wrinkle=4, ruff=1.12)
+F3 = dict(F1, pitch=9, size=1.12, wide=1.13, muzzle=.93, eye_x=.195, eye_w=.155, eye_h=.058, slant=14, brow=.050,
+          brow_drop=.012, brow_dark=False, brow_light=True, ear_h=.47, ear_out=-.03, ruff=1.45, scar=True)
+VARIANTS = {"F1": F1, "F2": F2, "F3": F3}
+marks, report = {}, {}
+M_BODY = dict(BASE, head_drop=-0.28)
+for i, (tag, v) in enumerate(VARIANTS.items()):
+    offset = Vector((i * 30.0, 0, 0))
+    report[tag] = wolf(tag, offset, dict(M_BODY, face=v))
+    human(tag, offset + Vector((-2.4, -2.2, 0)))
+
+bm = bmesh.new()
+box(bm, Vector((30, 0, -0.06)), (110, 40, 0.1))
+floor = link("FaceFloor", bm, material("W_Floor", (0.16, 0.13, 0.11)), (0, 0, 0))
+
+cam_data = bpy.data.cameras.new("FaceCam"); cam_data.type = 'ORTHO'
+cam = bpy.data.objects.new("FaceCam", cam_data); sc.collection.objects.link(cam); sc.camera = cam
+sc.render.engine = 'BLENDER_WORKBENCH'
+sh = sc.display.shading
+sh.light = 'STUDIO'; sh.color_type = 'MATERIAL'; sh.show_cavity = True; sh.cavity_type = 'BOTH'; sh.show_shadows = True; sh.shadow_intensity = 0.35
+sc.display.light_direction = (0.35, 0.45, 0.8)
+sc.view_settings.view_transform = 'Standard'
+sc.world = bpy.data.worlds.get("W_World") or bpy.data.worlds.new("W_World")
+sc.world.color = (0.30, 0.31, 0.34)
+sh.background_type = 'WORLD'
+
+def shot(tag, name, direction, target, scale, size, sword=True, clear=False):
+    for o in sc.objects:
+        if o.type == 'MESH':
+            keep = o.name.startswith(tag + "_")
+            if not sword and o.name.rsplit("_", 1)[-1].split(".")[0] in ("Hilt", "Blade", "Fuller"): keep = False
+            if name != "body" and "_Human" in o.name: keep = False
+            if name == "ovfront" and not o.name.startswith(tag + "_Head"): keep = False
+            if o == floor: keep = not clear and name == "body"
+            o.hide_render = not keep
+    sc.render.film_transparent = clear
+    sc.render.image_settings.color_mode = 'RGBA' if clear else 'RGB'
+    sc.render.resolution_x, sc.render.resolution_y = size
+    d = Vector(direction).normalized()
+    cam.location = target + d * 25
+    cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+    cam_data.ortho_scale = scale
+    bpy.context.view_layer.update()
+    sc.render.filepath = OUT + f"face_{tag}_{name}.png"
+    bpy.ops.render.render(write_still=True)
+
+pixels = {}
+for i, tag in enumerate(VARIANTS):
+    c = marks[tag]["center"]
+    shot(tag, "front", (0, -1, 0.05), c, 2.15, (800, 800))
+    shot(tag, "front34", (-0.62, -1, 0.14), c + Vector((0.12, 0, 0)), 2.3, (800, 800))
+    shot(tag, "side", (-1, 0, 0.0), c + Vector((0, 0.02, 0)), 2.3, (800, 800), sword=False)
+    shot(tag, "body", (-0.55, -1, 0.28), Vector((i * 30.0 + 0.9, -0.6, 1.8)), 9.2, (900, 620))
+    for view, direction in (("ovside", (-1, 0, 0.0)), ("ovfront", (0, -1, 0.05))):
+        shot(tag, view, direction, c, 2.6, (800, 800), sword=False, clear=True)
+        pixels[f"{tag}_{view}"] = {k: [round(q.x * 800, 1), round((1 - q.y) * 800, 1)]
+                                   for k, q in ((k, world_to_camera_view(sc, cam, marks[tag][k])) for k in ("nose", "eye", "eyeL"))}
+for o in sc.objects: o.hide_render = False
+sc.render.film_transparent = False
+open(OUT + "face_marks.json", "w").write(json.dumps(pixels))
+bpy.ops.wm.save_as_mainfile(filepath=OUT + "wolf_face_candidates.blend", copy=True)
+print(report)

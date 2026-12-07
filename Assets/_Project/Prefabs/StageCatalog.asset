@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36c6796e40fbd664cab890b5ac5e9e53, type: 3}
+  m_Name: StageCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.UI.StageCatalog
+  _stages:
+  - _displayName: "\uBC14\uC704 \uACE8\uB818"
+    _sceneName: Scene_BossTest
+  - _displayName: "\uD751\uAE30\uC0AC\uC640 \uD558\uC580 \uB291\uB300"
+    _sceneName: Scene_KnightTest

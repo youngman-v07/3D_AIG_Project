@@ -46,6 +46,16 @@ namespace BossRaid.Player
         // 한 번에 추가로 펴 주는 각도의 상한. 너무 크면 동작이 어색해진다
         [SerializeField, Range(0f, 60f)] private float _maxExtraDegrees = 40f;
 
+        [Header("Locomotion Posture")]
+        // 대기·걷기·달리기 클립 자체가 앞으로 14~30° 숙여져 있고 옆으로도 기울어 있어서, 이동 중에만 목표 각도까지 더 편다
+        [SerializeField] private string _locomotionStateName = "Locomotion";
+        [SerializeField, Range(-10f, 30f)] private float _locomotionTargetPitch = 6f;
+        [SerializeField, Range(0f, 45f)] private float _locomotionMaxPitchCorrection = 30f;
+        [SerializeField, Range(0f, 45f)] private float _locomotionMaxRollCorrection = 20f;
+        // 공격·구르기와 오갈 때 몸통이 튀지 않도록 보정 비중을 초당 이만큼씩만 바꾼다
+        [SerializeField, Range(1f, 30f)] private float _postureBlendSpeed = 12f;
+        [SerializeField, Range(1, 4)] private int _locomotionPasses = 3;
+
         [Header("Light Combo (index = combo step)")]
         [SerializeField] private ActionClip[] _lightSlashes =
         {
@@ -67,6 +77,8 @@ namespace BossRaid.Player
         private Health _health;
         private int _speedHash;
         private int _actionSpeedHash;
+        private int _locomotionHash;
+        private float _locomotionWeight;
         private Transform[] _spineBones;
         private Transform _hipsBone;
         private Transform _headBone;
@@ -81,6 +93,7 @@ namespace BossRaid.Player
 
             _speedHash = Animator.StringToHash(SpeedParam);
             _actionSpeedHash = Animator.StringToHash(ActionSpeedParam);
+            _locomotionHash = Animator.StringToHash(_locomotionStateName);
 
             // 이동은 CharacterController가 맡으므로 클립에 박힌 루트 이동이 겹치면 안 된다
             _animator.applyRootMotion = false;
@@ -135,22 +148,44 @@ namespace BossRaid.Player
             // 사망 모션은 바닥에 쓰러지는 자세라서 펴면 어색해진다
             bool hasBones = _spineBones.Length > 0 && _hipsBone != null && _headBone != null;
             if (!hasBones || _health.IsDead) return;
-            if (_uprightDegrees <= 0f && _maxExtraDegrees <= 0f) return;
 
-            Vector3 rightAxis = _animator.transform.right;
-            Vector3 forwardAxis = _animator.transform.forward;
+            // 전환 중에는 이전·다음 동작이 섞여 있어서, 이동 상태가 온전할 때만 보정한다
+            bool inLocomotion = !_animator.IsInTransition(0)
+                && _animator.GetCurrentAnimatorStateInfo(0).shortNameHash == _locomotionHash;
+            _locomotionWeight = Mathf.MoveTowards(_locomotionWeight, inLocomotion ? 1f : 0f, _postureBlendSpeed * Time.deltaTime);
 
-            // 엉덩이에서 머리까지의 선이 수직에서 얼마나 기울었는지로 몸통 기울기를 잰다
-            Vector3 spine = _headBone.position - _hipsBone.position;
-            float pitch = Vector3.SignedAngle(Vector3.up, Vector3.ProjectOnPlane(spine, rightAxis), rightAxis);
-            float roll = Vector3.SignedAngle(Vector3.up, Vector3.ProjectOnPlane(spine, forwardAxis), forwardAxis);
+            if (_uprightDegrees <= 0f && _maxExtraDegrees <= 0f && _locomotionWeight <= 0f) return;
 
+            MeasureLean(out float pitch, out float roll);
             float pitchCorrection = _uprightDegrees + ExcessBeyondLimit(pitch - _uprightDegrees);
             float rollCorrection = ExcessBeyondLimit(roll);
+            ApplySpineCorrection(pitchCorrection, rollCorrection);
 
+            // 척추를 돌려도 엉덩이~머리 선은 돌린 각도의 일부만 따라오므로, 남은 기울기를 다시 재서 목표에 가까워질 때까지 되풀이한다
+            for (int pass = 0; pass < _locomotionPasses && _locomotionWeight > 0f; pass++)
+            {
+                MeasureLean(out pitch, out roll);
+                float pitchExtra = _locomotionWeight * Mathf.Clamp(pitch - _locomotionTargetPitch, 0f, _locomotionMaxPitchCorrection);
+                float rollExtra = _locomotionWeight * Mathf.Clamp(roll, -_locomotionMaxRollCorrection, _locomotionMaxRollCorrection);
+                ApplySpineCorrection(pitchExtra, rollExtra);
+            }
+        }
+
+        // 엉덩이에서 머리까지의 선이 수직에서 얼마나 기울었는지로 몸통 기울기를 잰다
+        private void MeasureLean(out float pitch, out float roll)
+        {
+            Vector3 rightAxis = _animator.transform.right;
+            Vector3 forwardAxis = _animator.transform.forward;
+            Vector3 spine = _headBone.position - _hipsBone.position;
+            pitch = Vector3.SignedAngle(Vector3.up, Vector3.ProjectOnPlane(spine, rightAxis), rightAxis);
+            roll = Vector3.SignedAngle(Vector3.up, Vector3.ProjectOnPlane(spine, forwardAxis), forwardAxis);
+        }
+
+        private void ApplySpineCorrection(float pitchCorrection, float rollCorrection)
+        {
             float count = _spineBones.Length;
-            Quaternion perBone = Quaternion.AngleAxis(-pitchCorrection / count, rightAxis)
-                               * Quaternion.AngleAxis(-rollCorrection / count, forwardAxis);
+            Quaternion perBone = Quaternion.AngleAxis(-pitchCorrection / count, _animator.transform.right)
+                               * Quaternion.AngleAxis(-rollCorrection / count, _animator.transform.forward);
             for (int i = 0; i < _spineBones.Length; i++)
             {
                 _spineBones[i].rotation = perBone * _spineBones[i].rotation;
