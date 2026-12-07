@@ -252,6 +252,38 @@ AnimatorController:
     m_IKPass: 0
     m_SyncedLayerAffectsTiming: 0
     m_Controller: {fileID: 9100000}
+  - serializedVersion: 5
+    m_Name: RightArm Hold
+    m_StateMachine: {fileID: 8327658049146117927}
+    m_Mask: {fileID: 31900000, guid: 6f2a9c4e1b7d4e3a9c0d5b8e2f1a7c64, type: 2}
+    m_Motions:
+    - m_State: {fileID: 5943832664717225617}
+      m_Motion: {fileID: 7311402930571118642, guid: 7fd20bc61345ac94bb22782a96ab8911, type: 3}
+    - m_State: {fileID: 7697157549268068503}
+      m_Motion: {fileID: -203655887218126122, guid: 7fd20bc61345ac94bb22782a96ab8911, type: 3}
+    - m_State: {fileID: 3353565755708314993}
+      m_Motion: {fileID: 4061839508520268033, guid: 7fd20bc61345ac94bb22782a96ab8911, type: 3}
+    - m_State: {fileID: -1022382854436599040}
+      m_Motion: {fileID: -2061910772549006292, guid: 7fd20bc61345ac94bb22782a96ab8911, type: 3}
+    - m_State: {fileID: -7691795845045817806}
+      m_Motion: {fileID: -203655887218126122, guid: 9b3ab9ded514592448b9575119320efd, type: 3}
+    - m_State: {fileID: -529931190304718247}
+      m_Motion: {fileID: -203655887218126122, guid: 30b766055cb23884da0c45d73f34d8da, type: 3}
+    - m_State: {fileID: 5714538758921685579}
+      m_Motion: {fileID: 7311402930571118642, guid: 7fd20bc61345ac94bb22782a96ab8911, type: 3}
+    - m_State: {fileID: 265353109178572261}
+      m_Motion: {fileID: -203655887218126122, guid: af4e136dd81c4b14d8c804858cc8024f, type: 3}
+    - m_State: {fileID: -4438881083678752609}
+      m_Motion: {fileID: -203655887218126122, guid: 7d3e5a67c4c61d645b46f8deebda5f4d, type: 3}
+    - m_State: {fileID: 1401439098205612611}
+      m_Motion: {fileID: -203655887218126122, guid: a3a76bffd5da5894b980f74423dc8cc8, type: 3}
+    m_Behaviours: []
+    m_BlendingMode: 0
+    m_SyncedLayerIndex: 0
+    m_DefaultWeight: 1
+    m_IKPass: 0
+    m_SyncedLayerAffectsTiming: 0
+    m_Controller: {fileID: 9100000}
 --- !u!1102 &265353109178572261
 AnimatorState:
   serializedVersion: 6
