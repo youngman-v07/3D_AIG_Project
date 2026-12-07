@@ -43,11 +43,16 @@ namespace BossRaid.UI
 
         private void HandleDamaged(int amount, Vector3 hitPoint)
         {
-            _healthBar.SetRatio((float)_health.Current / _health.Max);
+            RefreshHealth();
         }
 
-        // 물약 회복이 OnDamaged로는 오지 않아서, 구독하지 않으면 바가 낮은 채로 남는다.
+        // 물약으로 회복해도 바가 바로 차야, 마신 효과가 다음 피격 전까지 숨어 있지 않다.
         private void HandleHealed(int amount)
+        {
+            RefreshHealth();
+        }
+
+        private void RefreshHealth()
         {
             _healthBar.SetRatio((float)_health.Current / _health.Max);
         }

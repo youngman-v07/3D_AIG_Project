@@ -211,7 +211,7 @@ MonoBehaviour:
   - name: Slash 1 (diagonal)
     damage: 18
     staminaCost: 12
-    windup: 0.22
+    windup: 0.3
     active: 0.17
     recovery: 0.32
     range: 3.7
@@ -227,7 +227,7 @@ MonoBehaviour:
   - name: Slash 2 (horizontal)
     damage: 22
     staminaCost: 14
-    windup: 0.2
+    windup: 0.28
     active: 0.17
     recovery: 0.32
     range: 3.7
@@ -366,17 +366,17 @@ MonoBehaviour:
   _animator: {fileID: 0}
   _speedDamp: 0.08
   _crossFadeTime: 0.08
-  _uprightDegrees: 15
+  _uprightDegrees: 0
   _maxLeanDegrees: 30
-  _maxExtraDegrees: 40
+  _maxExtraDegrees: 0
   _lightSlashes:
   - _stateName: Slash1
     _clipLength: 1
-    _startNormalized: 0.35
+    _startNormalized: 0.15
     _defaultDuration: 0.7
   - _stateName: Slash2
     _clipLength: 0.93
-    _startNormalized: 0.35
+    _startNormalized: 0.15
     _defaultDuration: 0.7
   - _stateName: Slash3
     _clipLength: 0.97
@@ -389,7 +389,7 @@ MonoBehaviour:
     _defaultDuration: 0.6
   _roll:
     _stateName: Roll
-    _clipLength: 1.4
+    _clipLength: 1.17
     _startNormalized: 0
     _defaultDuration: 0.45
   _hit:
