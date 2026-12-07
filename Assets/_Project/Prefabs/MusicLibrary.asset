@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a986447c3988ab4c9c54f8de544a7ae, type: 3}
+  m_Name: MusicLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Common.MusicLibrary
+  _entries:
+  - _id: 1
+    _clip: {fileID: 8300000, guid: a4b449e7e759ca44fb8b83a5baf180c7, type: 3}
+    _intenseClip: {fileID: 0}
+  - _id: 2
+    _clip: {fileID: 8300000, guid: 8cf4ca466eb1d9b4294e27012779bbd8, type: 3}
+    _intenseClip: {fileID: 0}
+  - _id: 3
+    _clip: {fileID: 8300000, guid: ec056440e5254a14a884056ba4fbcdd1, type: 3}
+    _intenseClip: {fileID: 0}
+  - _id: 4
+    _clip: {fileID: 8300000, guid: 30330990fa5a6e047afb0ad47e93b3bb, type: 3}
+    _intenseClip: {fileID: 8300000, guid: 70a1d447cec5dcd42bd32bed86ac8601, type: 3}
+  - _id: 5
+    _clip: {fileID: 8300000, guid: e1c2fd74ac247694e87a01ce1f721f6e, type: 3}
+    _intenseClip: {fileID: 8300000, guid: 780d575ebf5c21c4187848f4efd58e5b, type: 3}
+  - _id: 6
+    _clip: {fileID: 8300000, guid: dd02a19f02cb5d94c96b4dde7ed1faed, type: 3}
+    _intenseClip: {fileID: 8300000, guid: 02b8b029c8c63b44fad94f96a4c2494e, type: 3}
+  - _id: 7
+    _clip: {fileID: 8300000, guid: 2e0b7e65a16a90245b5071f00f0c4837, type: 3}
+    _intenseClip: {fileID: 0}
+  - _id: 8
+    _clip: {fileID: 8300000, guid: df735322a7b855846b515fb8e2606839, type: 3}
+    _intenseClip: {fileID: 0}

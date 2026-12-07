@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: StageCatalog
   m_EditorClassIdentifier: Assembly-CSharp::BossRaid.UI.StageCatalog
   _stages:
-  - _displayName: "\uBC14\uC704 \uACE8\uB818"
+  - _displayName: "\uAC70\uC2E0"
     _sceneName: Scene_BossTest
-  - _displayName: "\uD751\uAE30\uC0AC\uC640 \uD558\uC580 \uB291\uB300"
+  - _displayName: "\uAE30\uC0AC\uC640 \uB291\uB300"
     _sceneName: Scene_KnightTest
+  - _displayName: "\uC8FC\uC778"
+    _sceneName: Scene_EmperorTest

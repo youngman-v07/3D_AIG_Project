@@ -21,12 +21,14 @@ namespace BossRaid.UI
         private void OnEnable()
         {
             _health.OnDamaged += HandleDamaged;
+            _health.OnHealed += HandleHealed;
             _stamina.OnStaminaChanged += HandleStaminaChanged;
         }
 
         private void OnDisable()
         {
             _health.OnDamaged -= HandleDamaged;
+            _health.OnHealed -= HandleHealed;
             _stamina.OnStaminaChanged -= HandleStaminaChanged;
         }
 
@@ -40,6 +42,12 @@ namespace BossRaid.UI
         }
 
         private void HandleDamaged(int amount, Vector3 hitPoint)
+        {
+            _healthBar.SetRatio((float)_health.Current / _health.Max);
+        }
+
+        // 물약 회복이 OnDamaged로는 오지 않아서, 구독하지 않으면 바가 낮은 채로 남는다.
+        private void HandleHealed(int amount)
         {
             _healthBar.SetRatio((float)_health.Current / _health.Max);
         }

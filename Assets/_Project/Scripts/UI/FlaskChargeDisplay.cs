@@ -11,6 +11,9 @@ namespace BossRaid.UI
         [SerializeField] private Image[] _chargeIcons;
         [SerializeField] private Color _fullColor = new Color(0.85f, 0.25f, 0.2f, 1f);
         [SerializeField] private Color _emptyColor = new Color(0.2f, 0.2f, 0.2f, 0.6f);
+        // 유리병 그림이 있으면 색 대신 그림을 바꾼다. 그림 자체에 색이 있어 틴트는 흰색으로 둔다.
+        [SerializeField] private Sprite _fullSprite;
+        [SerializeField] private Sprite _emptySprite;
 
         private void OnEnable()
         {
@@ -39,7 +42,16 @@ namespace BossRaid.UI
             {
                 Image icon = _chargeIcons[i];
                 icon.enabled = i < maxCharges;
-                icon.color = i < charges ? _fullColor : _emptyColor;
+                bool full = i < charges;
+                if (_fullSprite != null && _emptySprite != null)
+                {
+                    icon.sprite = full ? _fullSprite : _emptySprite;
+                    icon.color = Color.white;
+                }
+                else
+                {
+                    icon.color = full ? _fullColor : _emptyColor;
+                }
             }
         }
     }

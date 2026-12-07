@@ -266,6 +266,12 @@ MonoBehaviour:
   _halfHealthKey: 41
   _killKey: 42
   _halfHealthRatio: 0.5
+  _nextPhaseKey: 43
+  _skipCutsceneKey: 44
+  _phaseBoundaryRatios: []
+  _onSkipCutscene:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!4 &16503060
 Transform:
   m_ObjectHideFlags: 0
@@ -982,7 +988,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: f32eb21638d79414e9a823ad65013e2a, type: 3}
     m_FontSize: 48
     m_FontStyle: 0
     m_BestFit: 0
@@ -992,7 +998,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "R \uD0A4\uB85C \uC7AC\uC2DC\uC791"
 --- !u!222 &33601348
@@ -1042,6 +1048,36 @@ MonoBehaviour:
   _pauseKey: 60
   _resultScreen: {fileID: 910344428}
   _selectPanel: {fileID: 0}
+  _onPaused:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 477256538}
+        m_TargetAssemblyTypeName: BossRaid.UI.UiSounds, Assembly-CSharp
+        m_MethodName: PlayPauseOpen
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  _onResumed:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 477256538}
+        m_TargetAssemblyTypeName: BossRaid.UI.UiSounds, Assembly-CSharp
+        m_MethodName: PlayPauseClose
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &40910361
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2646,6 +2682,50 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 456651734}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &477256537
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 477256539}
+  - component: {fileID: 477256538}
+  m_Layer: 0
+  m_Name: UiSounds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &477256538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 477256537}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab28e570b011eee4391f096286534571, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.UI.UiSounds
+--- !u!4 &477256539
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 477256537}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &494411915
 GameObject:
   m_ObjectHideFlags: 0
@@ -2804,27 +2884,27 @@ PrefabInstance:
       value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 5517089436012392482, guid: f5b4b80761015d844a51b85886ac7cff, type: 3}
-      propertyPath: _blockedDuringIntro.Array.data[0]
+      propertyPath: '_blockedDuringIntro.Array.data[0]'
       value: 
       objectReference: {fileID: 803183774}
     - target: {fileID: 5517089436012392482, guid: f5b4b80761015d844a51b85886ac7cff, type: 3}
-      propertyPath: _blockedDuringIntro.Array.data[1]
+      propertyPath: '_blockedDuringIntro.Array.data[1]'
       value: 
       objectReference: {fileID: 803183770}
     - target: {fileID: 5517089436012392482, guid: f5b4b80761015d844a51b85886ac7cff, type: 3}
-      propertyPath: _blockedDuringIntro.Array.data[2]
+      propertyPath: '_blockedDuringIntro.Array.data[2]'
       value: 
       objectReference: {fileID: 1033960176}
     - target: {fileID: 5517089436012392482, guid: f5b4b80761015d844a51b85886ac7cff, type: 3}
-      propertyPath: _blockedDuringIntro.Array.data[3]
+      propertyPath: '_blockedDuringIntro.Array.data[3]'
       value: 
       objectReference: {fileID: 40910360}
     - target: {fileID: 5517089436012392482, guid: f5b4b80761015d844a51b85886ac7cff, type: 3}
-      propertyPath: _blockedDuringIntro.Array.data[4]
+      propertyPath: '_blockedDuringIntro.Array.data[4]'
       value: 
       objectReference: {fileID: 9029449299953085446}
     - target: {fileID: 5517089436012392482, guid: f5b4b80761015d844a51b85886ac7cff, type: 3}
-      propertyPath: _blockedDuringIntro.Array.data[5]
+      propertyPath: '_blockedDuringIntro.Array.data[5]'
       value: 
       objectReference: {fileID: 9029449299953085447}
     - target: {fileID: 7851320344827367701, guid: f5b4b80761015d844a51b85886ac7cff, type: 3}
@@ -2841,6 +2921,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1042196762574508993, guid: f5b4b80761015d844a51b85886ac7cff, type: 3}
   m_PrefabInstance: {fileID: 496762521}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &496762523 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5517089436012392482, guid: f5b4b80761015d844a51b85886ac7cff, type: 3}
+  m_PrefabInstance: {fileID: 496762521}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e10ee5169cc62c4bb916e2789c5d59d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.UI.BattleIntro
 --- !u!23 &515652063 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -1023012121566678108, guid: 95f7f2b6c00b4e44bb5283e065ca0ca6, type: 3}
@@ -2948,6 +3039,9 @@ MonoBehaviour:
   _lowThreshold: 0
   _lowPulseColor: {r: 1, g: 0.55, b: 0.45, a: 1}
   _lowPulseRate: 2
+  _healPreview: {fileID: 0}
+  _healDelay: 0.1
+  _healFillSpeed: 0.8
 --- !u!1 &575206856
 GameObject:
   m_ObjectHideFlags: 0
@@ -3188,6 +3282,52 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 613978426}
   m_CullTransparentMesh: 1
+--- !u!1 &645115489
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 645115491}
+  - component: {fileID: 645115490}
+  m_Layer: 0
+  m_Name: GameAudioBridge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &645115490
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 645115489}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85bbae4abc7641344b0260ad2fcf3269, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.UI.GameAudioBridge
+  _gameManager: {fileID: 1169536766}
+  _stageGates: {fileID: 778165921}
+--- !u!4 &645115491
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 645115489}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &648644900
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3944,6 +4084,7 @@ GameObject:
   - component: {fileID: 778165921}
   - component: {fileID: 778165920}
   - component: {fileID: 778165919}
+  - component: {fileID: 778165923}
   m_Layer: 0
   m_Name: StageExit
   m_TagString: Untagged
@@ -3979,6 +4120,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossRaid.UI.StageClear
   _gameManager: {fileID: 1169536766}
   _catalog: {fileID: 11400000, guid: 46ec54de913e63e418f21948a4cc692b, type: 2}
+  _timer: {fileID: 778165923}
 --- !u!114 &778165921
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4112,6 +4254,22 @@ Transform:
   - {fileID: 1262992712}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &778165923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 778165918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f01a53a3aa9da04cbcaa56d20919133, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.UI.BattleTimer
+  _gameManager: {fileID: 1169536766}
+  _intro: {fileID: 496762523}
+  _emperorPhase: {fileID: 0}
+  _knightPhase: {fileID: 0}
 --- !u!1 &780801612
 GameObject:
   m_ObjectHideFlags: 0
@@ -4527,6 +4685,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7877627995311427172, guid: 95f7f2b6c00b4e44bb5283e065ca0ca6, type: 3}
   m_PrefabInstance: {fileID: 20301237}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &836824633
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 836824635}
+  - component: {fileID: 836824634}
+  m_Layer: 0
+  m_Name: MusicPlayer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &836824634
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 836824633}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36e68ad2b3e17764e83140ce559331c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Common.MusicPlayer
+  _library: {fileID: 11400000, guid: cc363367d1f1d9e478e4314deba57cab, type: 2}
+  _fadeSeconds: 1.5
+  _volume: 0.6
+--- !u!4 &836824635
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 836824633}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &838241714
 GameObject:
   m_ObjectHideFlags: 0
@@ -4569,6 +4774,9 @@ MonoBehaviour:
   _lowThreshold: 0.25
   _lowPulseColor: {r: 1, g: 0.55, b: 0.45, a: 1}
   _lowPulseRate: 2
+  _healPreview: {fileID: 1668779017}
+  _healDelay: 0.1
+  _healFillSpeed: 0.8
 --- !u!224 &838241716
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4765,7 +4973,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: f32eb21638d79414e9a823ad65013e2a, type: 3}
     m_FontSize: 36
     m_FontStyle: 0
     m_BestFit: 0
@@ -4775,7 +4983,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\uBCF4\uC2A4"
 --- !u!222 &861700252
@@ -5425,6 +5633,9 @@ MonoBehaviour:
   _lowThreshold: 0
   _lowPulseColor: {r: 1, g: 0.55, b: 0.45, a: 1}
   _lowPulseRate: 2
+  _healPreview: {fileID: 0}
+  _healDelay: 0.1
+  _healFillSpeed: 0.8
 --- !u!224 &1001018157
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5619,6 +5830,8 @@ GameObject:
   - component: {fileID: 1033960186}
   - component: {fileID: 1033960188}
   - component: {fileID: 1033960187}
+  - component: {fileID: 1033960189}
+  - component: {fileID: 1033960190}
   m_Layer: 9
   m_Name: Boss
   m_TagString: Untagged
@@ -5695,6 +5908,8 @@ MonoBehaviour:
   _detectionRange: 20
   _patternInterval: 3
   _maxSameInRow: 1
+  _roamLeadAngle: 35
+  _roamNavSearchRadius: 2
   _state: 0
 --- !u!195 &1033960177
 NavMeshAgent:
@@ -6041,6 +6256,41 @@ MonoBehaviour:
   _pulseAmount: 0.35
   _pulseRate: 1.5
   _breakTime: 0.25
+--- !u!114 &1033960189
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1033960170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba9351af78bb00a45a5278cd0002f302, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Boss.BossSounds
+  _health: {fileID: 1033960171}
+  _bossPhase: {fileID: 1033960186}
+  _knightPhase: {fileID: 0}
+  _emperorPhase: {fileID: 0}
+  _hurtCooldown: 0.15
+--- !u!114 &1033960190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1033960170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 58050aba59104c44a8d54fcc376d7494, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Boss.BossMusic
+  _health: {fileID: 1033960171}
+  _bossPhase: {fileID: 1033960186}
+  _knightPhase: {fileID: 0}
+  _emperorPhase: {fileID: 0}
+  _battleMusic: 4
+  _deathFadeSeconds: 1.5
 --- !u!1 &1057816613
 GameObject:
   m_ObjectHideFlags: 0
@@ -6607,11 +6857,23 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 452780079574845573, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 452780079574845573, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 40910360}
     - target: {fileID: 452780079574845573, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 477256538}
+    - target: {fileID: 452780079574845573, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 452780079574845573, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 452780079574845573, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
@@ -6619,8 +6881,16 @@ PrefabInstance:
       value: Resume
       objectReference: {fileID: 0}
     - target: {fileID: 452780079574845573, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayPauseClose
+      objectReference: {fileID: 0}
+    - target: {fileID: 452780079574845573, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: BossRaid.UI.PauseMenu, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 452780079574845573, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: BossRaid.UI.UiSounds, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 3325229649132847756, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_Name
@@ -6632,6 +6902,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3645991500927816558, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3645991500927816558, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3645991500927816558, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
@@ -6639,7 +6913,15 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1169536766}
     - target: {fileID: 3645991500927816558, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 477256538}
+    - target: {fileID: 3645991500927816558, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3645991500927816558, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 3645991500927816558, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
@@ -6647,23 +6929,43 @@ PrefabInstance:
       value: GoToTitle
       objectReference: {fileID: 0}
     - target: {fileID: 3645991500927816558, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayConfirm
+      objectReference: {fileID: 0}
+    - target: {fileID: 3645991500927816558, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: BossRaid.Common.GameManager, Assembly-CSharp
       objectReference: {fileID: 0}
+    - target: {fileID: 3645991500927816558, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: BossRaid.UI.UiSounds, Assembly-CSharp
+      objectReference: {fileID: 0}
     - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
       value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1449977724}
     - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 477256538}
+    - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
@@ -6671,8 +6973,16 @@ PrefabInstance:
       value: SetActive
       objectReference: {fileID: 0}
     - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayConfirm
+      objectReference: {fileID: 0}
+    - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: UnityEngine.GameObject, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: BossRaid.UI.UiSounds, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 5628928312418609598, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_BoolArgument
@@ -6680,6 +6990,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5685850805410852169, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685850805410852169, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5685850805410852169, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
@@ -6687,7 +7001,15 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1169536766}
     - target: {fileID: 5685850805410852169, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 477256538}
+    - target: {fileID: 5685850805410852169, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685850805410852169, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 5685850805410852169, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
@@ -6695,8 +7017,16 @@ PrefabInstance:
       value: Restart
       objectReference: {fileID: 0}
     - target: {fileID: 5685850805410852169, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayConfirm
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685850805410852169, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: BossRaid.Common.GameManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 5685850805410852169, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: BossRaid.UI.UiSounds, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 7044507105837066276, guid: fe11baf5da4457340b20bffe6deb53d6, type: 3}
       propertyPath: m_Pivot.x
@@ -7727,6 +8057,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 477256538}
+        m_TargetAssemblyTypeName: BossRaid.UI.UiSounds, Assembly-CSharp
+        m_MethodName: PlayConfirm
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1273661288
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8237,6 +8579,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8552626741494269620, guid: 0d445dd900660dc4eb9249e543ed4adf, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8552626741494269620, guid: 0d445dd900660dc4eb9249e543ed4adf, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8552626741494269620, guid: 0d445dd900660dc4eb9249e543ed4adf, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 477256538}
+    - target: {fileID: 8552626741494269620, guid: 0d445dd900660dc4eb9249e543ed4adf, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8552626741494269620, guid: 0d445dd900660dc4eb9249e543ed4adf, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayCancel
+      objectReference: {fileID: 0}
+    - target: {fileID: 8552626741494269620, guid: 0d445dd900660dc4eb9249e543ed4adf, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: BossRaid.UI.UiSounds, Assembly-CSharp
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8342,6 +8708,85 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1486947483
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1486947486}
+  - component: {fileID: 1486947485}
+  - component: {fileID: 1486947484}
+  m_Layer: 0
+  m_Name: BossNameLabel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1486947484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1486947483}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 12800000, guid: f32eb21638d79414e9a823ad65013e2a, type: 3}
+    m_FontSize: 36
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 40
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: 
+--- !u!222 &1486947485
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1486947483}
+  m_CullTransparentMesh: 1
+--- !u!224 &1486947486
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1486947483}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2042417320}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 104}
+  m_SizeDelta: {x: 1000, y: 50}
+  m_Pivot: {x: 0.5, y: 0}
 --- !u!1 &1500383601
 GameObject:
   m_ObjectHideFlags: 0
@@ -8578,6 +9023,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2048691248}
+  - {fileID: 1668779017}
   - {fileID: 323402575}
   m_Father: {fileID: 838241716}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -8751,6 +9197,81 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &1668779016
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1668779017}
+  - component: {fileID: 1668779019}
+  - component: {fileID: 1668779018}
+  m_Layer: 5
+  m_Name: HealPreview
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1668779017
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1668779016}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1540518208}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1668779018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1668779016}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.95}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: f9d72f936c7eb0a4292ebaccdb6b4ef0, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1668779019
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1668779016}
+  m_CullTransparentMesh: 1
 --- !u!1 &1680430310
 GameObject:
   m_ObjectHideFlags: 0
@@ -9415,6 +9936,56 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1772534312}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1779261068
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1779261070}
+  - component: {fileID: 1779261069}
+  m_Layer: 0
+  m_Name: EffectPlayer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1779261069
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1779261068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: be46d7eea387b8344817a09191c2a2a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Common.EffectPlayer
+  _prefabs:
+  - {fileID: 3175595786171664811, guid: c8718d95428df5c439acf183fe955e7f, type: 3}
+  - {fileID: 1602331456831457841, guid: 8e4cb89f1c5814f40bd6bee0abfc589a, type: 3}
+  - {fileID: 7066835015290533813, guid: f7d514ad408a2944aaa5e67ca8de686c, type: 3}
+  - {fileID: 1882991420104588535, guid: df9878eed287aa44183a267f09777e75, type: 3}
+  _poolPerEffect: 6
+--- !u!4 &1779261070
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1779261068}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1783560976
 GameObject:
   m_ObjectHideFlags: 0
@@ -9546,6 +10117,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1536138667617127007, guid: 16e9999790748a643ae42ebaf43b6ffb, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1536138667617127007, guid: 16e9999790748a643ae42ebaf43b6ffb, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1536138667617127007, guid: 16e9999790748a643ae42ebaf43b6ffb, type: 3}
@@ -9553,7 +10128,15 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1169536766}
     - target: {fileID: 1536138667617127007, guid: 16e9999790748a643ae42ebaf43b6ffb, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
+      value: 
+      objectReference: {fileID: 477256538}
+    - target: {fileID: 1536138667617127007, guid: 16e9999790748a643ae42ebaf43b6ffb, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1536138667617127007, guid: 16e9999790748a643ae42ebaf43b6ffb, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1536138667617127007, guid: 16e9999790748a643ae42ebaf43b6ffb, type: 3}
@@ -9561,8 +10144,16 @@ PrefabInstance:
       value: GoToTitle
       objectReference: {fileID: 0}
     - target: {fileID: 1536138667617127007, guid: 16e9999790748a643ae42ebaf43b6ffb, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
+      value: PlayConfirm
+      objectReference: {fileID: 0}
+    - target: {fileID: 1536138667617127007, guid: 16e9999790748a643ae42ebaf43b6ffb, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
       value: BossRaid.Common.GameManager, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 1536138667617127007, guid: 16e9999790748a643ae42ebaf43b6ffb, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
+      value: BossRaid.UI.UiSounds, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 3437003212197602189, guid: 16e9999790748a643ae42ebaf43b6ffb, type: 3}
       propertyPath: m_text
@@ -10182,6 +10773,13 @@ MonoBehaviour:
   _framePulseRate: 1.5
   _minionAliveColor: {r: 0.35, g: 0.95, b: 1, a: 1}
   _minionDeadColor: {r: 0.15, g: 0.15, b: 0.15, a: 0.8}
+  _knightPhase: {fileID: 0}
+  _nameLabel: {fileID: 1486947484}
+  _phaseOneName: "\uBB34\uB108\uC9C0\uC9C0 \uC54A\uB294 \uAC70\uC2E0"
+  _phaseTwoName: "\uBB36\uC778 \uB3CC\uC758 \uC218\uBB38\uC7A5 <\uBC14\uB974\uB2C8\uD2B8>"
+  _phaseThreeName: 
+  _phaseTwoFillColor: {r: 0.55, g: 0.03, b: 0.1, a: 1}
+  _emperorPhase: {fileID: 0}
 --- !u!114 &2042417318
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10242,6 +10840,7 @@ RectTransform:
   m_Children:
   - {fileID: 861700250}
   - {fileID: 574348891}
+  - {fileID: 1486947486}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -10363,7 +10962,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_Font: {fileID: 12800000, guid: f32eb21638d79414e9a823ad65013e2a, type: 3}
     m_FontSize: 120
     m_FontStyle: 0
     m_BestFit: 0
@@ -10373,7 +10972,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\uC2B9\uB9AC"
 --- !u!222 &2052623716
@@ -10515,6 +11114,53 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2092572399}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &2108129844
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2108129846}
+  - component: {fileID: 2108129845}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2108129845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2108129844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 759446031fc0634428060932735515a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossRaid.Common.AudioManager
+  _library: {fileID: 11400000, guid: 54461a7cd0ddec54ebd144076b1bd909, type: 2}
+  _poolSize: 16
+  _spatialBlend: 0.8
+--- !u!4 &2108129846
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2108129844}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &2113331923 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -5447857387777292344, guid: 95f7f2b6c00b4e44bb5283e065ca0ca6, type: 3}
@@ -11171,3 +11817,8 @@ SceneRoots:
   - {fileID: 7421875351559192912}
   - {fileID: 494411917}
   - {fileID: 778165922}
+  - {fileID: 2108129846}
+  - {fileID: 1779261070}
+  - {fileID: 836824635}
+  - {fileID: 477256539}
+  - {fileID: 645115491}

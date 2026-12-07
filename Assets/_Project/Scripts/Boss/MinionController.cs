@@ -18,6 +18,8 @@ namespace BossRaid.Boss
         [SerializeField] private GameManager _gameManager;
         [SerializeField] private float _sinkTime = 0.5f;
         [SerializeField] private float _sinkDepth = 1.5f;
+        // 0이면 즉시 돌아선다. 방패병은 즉시 돌아서면 뒤를 잡을 수 없어 사실상 무적이 되므로 제한한다.
+        [SerializeField, Min(0f)] private float _turnSpeed;
 
         private NavMeshAgent _agent;
         private Health _health;
@@ -129,7 +131,10 @@ namespace BossRaid.Boss
             toPoint.y = 0f;
             if (toPoint.sqrMagnitude < MinFacingSqrDistance) return;
 
-            transform.rotation = Quaternion.LookRotation(toPoint);
+            Quaternion look = Quaternion.LookRotation(toPoint);
+            transform.rotation = _turnSpeed > 0f
+                ? Quaternion.RotateTowards(transform.rotation, look, _turnSpeed * Time.deltaTime)
+                : look;
         }
 
         // 미니언과 플레이어의 피벗 높이가 달라 y를 빼고 잰다.

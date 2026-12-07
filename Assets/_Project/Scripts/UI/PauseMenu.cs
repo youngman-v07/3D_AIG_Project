@@ -1,5 +1,6 @@
 using BossRaid.Common;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
 namespace BossRaid.UI
@@ -16,6 +17,10 @@ namespace BossRaid.UI
         [SerializeField] private ResultScreen _resultScreen;
         // 대기실에서만 쓴다.
         [SerializeField] private StageSelectPanel _selectPanel;
+
+        // 효과음처럼 메뉴가 열고 닫히는 순간에 맞춰 장면에서 연결할 반응용.
+        [SerializeField] private UnityEvent _onPaused;
+        [SerializeField] private UnityEvent _onResumed;
 
         private bool _isPaused;
 
@@ -57,6 +62,7 @@ namespace BossRaid.UI
             Time.timeScale = 0f;
             _panel.SetActive(true);
             _isPaused = true;
+            _onPaused?.Invoke();
         }
 
         public void Resume()
@@ -66,6 +72,7 @@ namespace BossRaid.UI
             Time.timeScale = 1f;
             _inputLock.Unlock();
             _isPaused = false;
+            _onResumed?.Invoke();
         }
     }
 }

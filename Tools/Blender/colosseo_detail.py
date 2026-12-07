@@ -992,13 +992,18 @@ def near_gate(theta, s, d):
     return d < 2.3 and any(abs(math.remainder(t - g, 2 * math.pi)) * R < GATE_CLEAR for g in GATE_THETAS)
 
 
+# 황제석이 자리를 차지하는 통로 번호. 비어 있으면 기존 경기장과 똑같이 만든다.
+SEAT_REMOVED = set()
+
+
 def seat_layer(bm):
+    removed = SEAT_REMOVED
     sector = 2 * math.pi / AISLES
     thetas = [sector * (i + 0.5) for i in range(AISLES)]
     for d, h, zone, i in seat_rows():
-        for theta in thetas:
+        for ti, theta in enumerate(thetas):
             # 계단: 좌석 한 줄을 두 단으로 쪼개고 밝은 돌 + 양옆 어두운 경계석으로 구분한다.
-            if not near_gate(theta, 0.0, d):
+            if ti not in removed and not near_gate(theta, 0.0, d):
                 half = AISLE_W / 2
                 ledge(bm, theta, -half, half, d + 0.005, d + 0.375, h, h + 0.04, "Marble", front=False)
                 ledge(bm, theta, -half, half, d + 0.375, d + STEP_DEPTH, h, h + 0.27, "Marble")
@@ -1006,8 +1011,12 @@ def seat_layer(bm):
                     a, b = sorted((side * half, side * (half + 0.32)))
                     ledge(bm, theta, a, b, d, d + STEP_DEPTH, h, h + 0.62, "StoneDark", ends=(True, True))
             # 좌석: 맨 앞은 대리석(귀빈석), 1층은 돌, 2층은 나무
+            nxt = (ti + 1) % AISLES
+            gone = (ti in removed) + (nxt in removed)
+            if gone == 1:
+                continue  # 치운 통로 옆 블록은 양쪽을 다 치운 가운데 블록에 합친다
             mid = theta + sector / 2
-            span = sector * (R + d) / 2 - AISLE_W / 2 - 0.55
+            span = (3 if gone == 2 else 1) * sector * (R + d) / 2 - AISLE_W / 2 - 0.55
             mat = "Marble" if zone == 0 and i < 4 else ("SeatWood" if zone == 2 else "SeatStone")
             n = max(1, int(2 * span / 3.0) + 1)
             cuts = [-span + 2 * span * j / n for j in range(n + 1)]
@@ -1022,7 +1031,7 @@ def seat_layer(bm):
     zc = WALL_H + ROWS_FRONT * STEP_RISE + MID_WALL_H
     for j in range(n):
         t = 2 * math.pi * j / n
-        if any(abs(math.remainder(t - a, 2 * math.pi)) * (R + walk_end) < AISLE_W for a in thetas) or random.random() < 0.05:
+        if any(abs(math.remainder(t - a, 2 * math.pi)) * (R + walk_end) < AISLE_W for ai, a in enumerate(thetas) if ai not in removed) or random.random() < 0.05:
             continue
         w = math.pi * (R + walk_end) / n
         ledge(bm, t, -w, w, walk_end - 0.2, walk_end + 0.1, zc - 0.22, zc + 0.12, "Marble", ends=(True, True))
